@@ -1,0 +1,14 @@
+<div data-controller="tabs">
+  <div class="flex gap-6 border-b border-gray-200 text-sm font-medium" role="tablist">
+    <% ["Details", "History", "Spent time"].each do |title| %>
+      <button type="button" role="tab" data-tabs-target="tab" data-action="tabs#select"
+              class="-mb-px border-b-2 border-transparent px-1 pb-3 text-gray-500 hover:text-gray-900 aria-selected:border-blue-600 aria-selected:text-blue-600 cursor-pointer">
+        <%= title %>
+      </button>
+    <% end %>
+  </div>
+
+  <div data-tabs-target="panel" role="tabpanel" class="pt-4 text-sm text-gray-700">Status, priority, dates…</div>
+  <div data-tabs-target="panel" role="tabpanel" class="pt-4 text-sm text-gray-700" hidden>Who changed what and when.</div>
+  <div data-tabs-target="panel" role="tabpanel" class="pt-4 text-sm text-gray-700" hidden>Time entries of the issue.</div>
+</div>

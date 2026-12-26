@@ -1,0 +1,21 @@
+<%%= simple_form_for(<%= model_resource_name %>) do |f| %>
+  <%%= f.error_notification %>
+  <%%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
+
+<% attributes.each do |attribute| -%>
+<% if attribute.password_digest? -%>
+  <%%= f.input :password %>
+  <%%= f.input :password_confirmation %>
+<% elsif attribute.reference? -%>
+  <%%= f.association :<%= attribute.name %> %>
+<% elsif attribute.rich_text? -%>
+  <%%= f.input :<%= attribute.name %>, as: :rich_text_area %>
+<% elsif attribute.attachments? -%>
+  <%%= f.input :<%= attribute.name %>, as: :file, input_html: { multiple: true } %>
+<% else -%>
+  <%%= f.input :<%= attribute.name %> %>
+<% end -%>
+<% end -%>
+
+  <%%= f.button :submit %>
+<%% end %>

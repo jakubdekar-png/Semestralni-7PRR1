@@ -1,0 +1,116 @@
+en:
+  shared:
+    navbar:
+      brand: OSU Rails
+      components: Components
+  dashboard:
+    index:
+      title: Dashboard
+      intro: This is where the overview of the application goes.
+  components:
+    index:
+      title: Components
+      intro: >-
+        Ready-made pieces of the interface in the style of the generated
+        scaffold. Copy the code and adapt it. The examples can be tried out,
+        but their links and forms lead nowhere.
+      copy: Copy
+      copied: Copied
+    groups:
+      page: Page
+      actions: Actions
+      data: Data
+      forms: Forms
+      messages: Messages
+    examples:
+      page_header:
+        title: Page header
+        description: A heading with the main action on the right, the start of index and show pages.
+      breadcrumb:
+        title: Breadcrumb
+        description: Where in the application I am, useful for nested records (project → issue).
+      navbar:
+        title: Navigation with sign in
+        description: >-
+          The top bar with links and the current user. Signing out sends DELETE,
+          hence button_to (link_to with method: :delete does not work without rails-ujs).
+      tabs:
+        title: Tabs
+        description: Switching content without loading the page (Stimulus, tabs_controller.js).
+      accordion:
+        title: Accordion
+        description: Plain HTML (details and summary), no JavaScript.
+      buttons:
+        title: Buttons and links
+        description: >-
+          Main action, secondary action, deletion and a plain link. Deleting goes
+          through button_to, because it sends DELETE.
+      dropdown:
+        title: Dropdown
+        description: >-
+          Actions hidden in a menu, closed by a click outside or Escape (Stimulus,
+          dropdown_controller.js).
+      dialog:
+        title: Dialog
+        description: >-
+          A confirmation in a window instead of the browser's confirm. A native
+          dialog, Stimulus only opens and closes it (dialog_controller.js).
+      table:
+        title: Table
+        description: A list of records on the index page.
+      detail:
+        title: Detail
+        description: Attributes of a single record on the show page.
+      card:
+        title: Card
+        description: A record as a standalone block, e.g. on a dashboard.
+      stats:
+        title: Stats
+        description: Numbers for a dashboard, e.g. from count and sum.
+      progress:
+        title: Progress bar
+        description: Done in percent, e.g. done_ratio of an issue. The width comes from data, hence style.
+      history:
+        title: History
+        description: Who changed a record and when, e.g. notes of an issue.
+      attachments:
+        title: Attachments
+        description: Active Storage files with a download link.
+      avatar:
+        title: Avatar
+        description: Initials of a user, e.g. of the person an issue is assigned to.
+      badges:
+        title: Badges
+        description: A short label of a state, e.g. of a task.
+      empty_state:
+        title: Empty state
+        description: What to show when there are no records yet.
+      pagination:
+        title: Pagination
+        description: Kaminari, just call paginate. The look lives in app/views/kaminari.
+      form:
+        title: Form
+        description: >-
+          A SimpleForm form, shown with a validation error. Dates get the
+          browser's date picker.
+      form_grid:
+        title: Form in columns
+        description: Shorter fields side by side, a submit button and a cancel link.
+      filter:
+        title: Filter
+        description: >-
+          The form sends GET with q[...] parameters, exactly as Ransack reads them.
+          With Ransack, write search_form_for @q instead of simple_form_for :q.
+      nested_form:
+        title: Nested form
+        description: >-
+          Records of an association in one form (accepts_nested_attributes_for).
+          Add an empty row for a new record with build in the controller.
+      alerts:
+        title: Alerts
+        description: >-
+          Success and failure. Flash messages (notice, alert) are rendered by the
+          layout, these are for other places.
+      dismissible_alert:
+        title: Dismissible alert
+        description: Disappears after a click on the cross (Stimulus, dismiss_controller.js).

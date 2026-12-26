@@ -1,0 +1,19 @@
+<section id="<%= name %>" class="scroll-mt-8" data-controller="clipboard" data-clipboard-copied-value="<%= t("components.index.copied") %>">
+  <h3 class="text-xl font-semibold"><%= t("components.examples.#{name}.title") %></h3>
+  <p class="mt-1 text-sm text-gray-600"><%= t("components.examples.#{name}.description") %></p>
+
+  <div class="mt-4 rounded-lg border border-gray-200 bg-white p-6"
+       data-controller="component-preview" data-action="click->component-preview#stay submit->component-preview#stay">
+    <%= render "components/examples/#{name}", project: @invalid_project %>
+  </div>
+
+  <div class="mt-3 overflow-hidden rounded-lg bg-gray-900">
+    <div class="flex justify-end border-b border-gray-700 px-3 py-2">
+      <button type="button" data-action="clipboard#copy" data-clipboard-target="button"
+              class="rounded-md bg-gray-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-gray-600 cursor-pointer">
+        <%= t("components.index.copy") %>
+      </button>
+    </div>
+    <pre class="overflow-x-auto p-4 text-sm leading-6 text-gray-100"><code data-clipboard-target="source"><%= component_source(name) %></code></pre>
+  </div>
+</section>

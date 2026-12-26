@@ -1,0 +1,16 @@
+<%= simple_form_for @issue do |f| %>
+  <%= f.input :subject %>
+  <%= f.input :description, as: :text %>
+
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= f.input :status, collection: %w[new in_progress done] %>
+    <%= f.input :priority, collection: %w[low normal high] %>
+    <%= f.input :start_date %>
+    <%= f.input :due_date %>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <%= f.button :submit %>
+    <%= link_to "Cancel", issue_path(@issue), class: "text-sm font-medium text-gray-700 hover:underline" %>
+  </div>
+<% end %>

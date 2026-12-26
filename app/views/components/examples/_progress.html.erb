@@ -1,0 +1,7 @@
+<div class="flex max-w-md items-center gap-3">
+  <div class="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+    <%# The width comes from data, so it is set in style, a Tailwind class cannot do it %>
+    <div class="h-full rounded-full bg-blue-600" style="width: <%= @issue.done_ratio %>%"></div>
+  </div>
+  <span class="shrink-0 text-sm font-medium text-gray-700"><%= @issue.done_ratio %>&nbsp;%</span>
+</div>

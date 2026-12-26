@@ -1,0 +1,11 @@
+<ul class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+  <% @journals.each do |journal| %>
+    <li class="px-4 py-3">
+      <p class="text-sm">
+        <span class="font-medium text-gray-900"><%= journal.user %></span>
+        <span class="text-gray-500"><%= l(journal.created_at, format: :short) %></span>
+      </p>
+      <p class="mt-1 text-sm text-gray-700"><%= journal.notes %></p>
+    </li>
+  <% end %>
+</ul>

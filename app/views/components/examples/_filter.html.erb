@@ -1,0 +1,13 @@
+<%= simple_form_for :q, url: issues_path, method: :get do |f| %>
+  <div class="grid gap-x-4 sm:grid-cols-4">
+    <%= f.input :subject_or_description_cont, label: "Text", required: false %>
+    <%= f.input :status_eq, label: "Status", collection: %w[new in_progress done], required: false %>
+    <%= f.input :start_date_gteq, label: "Starts from", as: :date, required: false %>
+    <%= f.input :start_date_lteq, label: "Starts until", as: :date, required: false %>
+  </div>
+
+  <div class="flex items-center gap-4">
+    <%= f.button :submit, "Filter" %>
+    <%= link_to "Clear", issues_path, class: "text-sm font-medium text-gray-700 hover:underline" %>
+  </div>
+<% end %>

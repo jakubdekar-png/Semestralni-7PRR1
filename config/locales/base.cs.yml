@@ -1,0 +1,123 @@
+cs:
+  shared:
+    navbar:
+      brand: OSU Rails
+      components: Komponenty
+  dashboard:
+    index:
+      title: Přehled
+      intro: Tady bude přehled aplikace.
+  components:
+    index:
+      title: Komponenty
+      intro: >-
+        Hotové kousky rozhraní ve stejném stylu jako vygenerovaný scaffold.
+        Zkopíruj si kód a uprav ho. Ukázky si můžeš vyzkoušet, jejich odkazy a
+        formuláře ale nikam nevedou.
+      copy: Kopírovat
+      copied: Zkopírováno
+    groups:
+      page: Stránka
+      actions: Akce
+      data: Data
+      forms: Formuláře
+      messages: Hlášky
+    examples:
+      page_header:
+        title: Nadpis stránky
+        description: Nadpis s hlavní akcí vpravo, takhle začíná index i detail.
+      breadcrumb:
+        title: Drobečková navigace
+        description: Kde v aplikaci jsem, hodí se u vnořených záznamů (projekt → úkol).
+      navbar:
+        title: Navigace s přihlášením
+        description: >-
+          Horní lišta s odkazy a uživatelem. Odhlášení posílá DELETE, proto
+          button_to (link_to s method: :delete bez rails-ujs nefunguje).
+      tabs:
+        title: Záložky
+        description: Přepínání obsahu bez načtení stránky (Stimulus, tabs_controller.js).
+      accordion:
+        title: Rozbalovací sekce
+        description: Čisté HTML (details a summary), žádný JavaScript.
+      buttons:
+        title: Tlačítka a odkazy
+        description: >-
+          Hlavní akce, vedlejší akce, smazání a obyčejný odkaz. Mazání je přes
+          button_to, protože odesílá DELETE.
+      dropdown:
+        title: Rozbalovací menu
+        description: >-
+          Akce schované do menu, zavře se kliknutím vedle nebo Escape (Stimulus,
+          dropdown_controller.js).
+      dialog:
+        title: Dialog
+        description: >-
+          Potvrzení v okně místo prohlížečového confirm. Nativní dialog, Stimulus
+          ho jen otevírá a zavírá (dialog_controller.js).
+      table:
+        title: Tabulka
+        description: Výpis záznamů na indexu.
+      detail:
+        title: Detail
+        description: Atributy jednoho záznamu na stránce show.
+      card:
+        title: Karta
+        description: Záznam jako samostatný blok, třeba na přehledu.
+      stats:
+        title: Statistiky
+        description: Čísla na přehled, třeba z count a sum.
+      progress:
+        title: Ukazatel průběhu
+        description: Hotovo v procentech, třeba done_ratio úkolu. Šířka je z dat, proto style.
+      history:
+        title: Historie změn
+        description: Kdo a kdy změnil záznam, třeba poznámky k úkolu.
+      attachments:
+        title: Přílohy
+        description: Soubory z Active Storage s odkazem ke stažení.
+      avatar:
+        title: Avatar
+        description: Iniciály uživatele, třeba u řešitele úkolu.
+      badges:
+        title: Štítky
+        description: Krátké označení stavu, třeba u úkolu.
+      empty_state:
+        title: Prázdný stav
+        description: Co ukázat, když ještě není žádný záznam.
+      pagination:
+        title: Stránkování
+        description: Kaminari, stačí zavolat paginate. Vzhled je v app/views/kaminari.
+      form:
+        title: Formulář
+        description: >-
+          Formulář přes SimpleForm, tady rovnou s chybou validace. Datum
+          dostane kalendář prohlížeče.
+      form_grid:
+        title: Formulář ve sloupcích
+        description: Kratší pole vedle sebe, tlačítko a odkaz na zrušení.
+      filter:
+        title: Filtr
+        description: >-
+          Formulář posílá GET s parametry q[...], přesně jak je čte Ransack. S
+          Ransackem napiš místo simple_form_for :q rovnou search_form_for @q.
+      nested_form:
+        title: Vnořený formulář
+        description: >-
+          Záznamy z asociace v jednom formuláři (accepts_nested_attributes_for).
+          Prázdný řádek pro nový záznam přidáš v controlleru přes build.
+      alerts:
+        title: Hlášky
+        description: >-
+          Potvrzení a chyba. Hlášky z flash (notice, alert) vypisuje layout
+          sám, tyhle se hodí jinam.
+      dismissible_alert:
+        title: Hláška se zavřením
+        description: Zmizí po kliknutí na křížek (Stimulus, dismiss_controller.js).
+  views:
+    pagination:
+      first: "« První"
+      last: "Poslední »"
+      previous: "‹ Předchozí"
+      next: "Další ›"
+      truncate: "…"

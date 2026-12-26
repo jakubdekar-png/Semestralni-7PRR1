@@ -1,0 +1,11 @@
+<%= simple_form_for project do |f| %>
+  <%= f.error_notification %>
+
+  <%= f.input :name %>
+  <%= f.input :description, as: :text, hint: "A few words about the project." %>
+  <%= f.input :status, collection: %w[new in_progress done] %>
+  <%= f.input :due_date %>
+  <%= f.input :public, as: :boolean %>
+
+  <%= f.button :submit %>
+<% end %>

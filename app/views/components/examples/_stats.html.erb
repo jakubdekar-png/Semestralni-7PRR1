@@ -1,0 +1,14 @@
+<dl class="grid gap-4 sm:grid-cols-3">
+  <div class="rounded-lg border border-gray-200 bg-white p-5">
+    <dt class="text-sm text-gray-500">Open issues</dt>
+    <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= @open_issues_count %></dd>
+  </div>
+  <div class="rounded-lg border border-gray-200 bg-white p-5">
+    <dt class="text-sm text-gray-500">Overdue</dt>
+    <dd class="mt-1 text-3xl font-semibold text-red-600"><%= @overdue_issues_count %></dd>
+  </div>
+  <div class="rounded-lg border border-gray-200 bg-white p-5">
+    <dt class="text-sm text-gray-500">Spent time</dt>
+    <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= number_with_precision(@spent_hours, precision: 1) %> h</dd>
+  </div>
+</dl>

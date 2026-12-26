@@ -1,0 +1,9 @@
+<nav aria-label="Breadcrumb" class="text-sm">
+  <ol class="flex flex-wrap items-center gap-2 text-gray-500">
+    <li><%= link_to "Projects", projects_path, class: "hover:text-gray-900" %></li>
+    <li aria-hidden="true">/</li>
+    <li><%= link_to @project.name, project_path(@project), class: "hover:text-gray-900" %></li>
+    <li aria-hidden="true">/</li>
+    <li class="font-medium text-gray-900" aria-current="page"><%= @issue.subject %></li>
+  </ol>
+</nav>

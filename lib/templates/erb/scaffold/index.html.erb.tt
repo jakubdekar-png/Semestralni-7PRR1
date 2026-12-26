@@ -1,0 +1,42 @@
+<% columns = attributes.reject { |a| a.password_digest? || a.rich_text? || a.attachment? || a.attachments? } -%>
+<%% content_for :title, "<%= human_name.pluralize %>" %>
+
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-3xl font-bold"><%= human_name.pluralize %></h1>
+  <%%= link_to "New <%= human_name.downcase %>", <%= new_helper(type: :path) %>, class: "rounded-md bg-blue-600 px-3.5 py-2.5 text-sm font-medium text-white hover:bg-blue-500" %>
+</div>
+
+<%% if @<%= plural_table_name %>.any? %>
+  <div class="overflow-x-auto rounded-lg border border-gray-200">
+    <table class="min-w-full divide-y divide-gray-200 text-sm">
+      <thead class="bg-gray-50">
+        <tr>
+<% columns.each do |attribute| -%>
+          <th class="px-4 py-3 text-left font-semibold text-gray-900"><%%= <%= class_name %>.human_attribute_name(:<%= attribute.name %>) %></th>
+<% end -%>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200 bg-white">
+        <%% @<%= plural_table_name %>.each do |<%= singular_table_name %>| %>
+          <tr id="<%%= dom_id <%= singular_table_name %> %>">
+<% columns.each do |attribute| -%>
+<% if attribute.type == :boolean -%>
+            <td class="px-4 py-3 text-gray-700"><%%= <%= singular_table_name %>.<%= attribute.name %>? ? "Yes" : "No" %></td>
+<% else -%>
+            <td class="px-4 py-3 text-gray-700"><%%= <%= singular_table_name %>.<%= attribute.name %> %></td>
+<% end -%>
+<% end -%>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <%%= link_to "Show", <%= model_resource_name(singular_table_name) %>, class: "font-medium text-blue-600 hover:underline" %>
+              <%%= link_to "Edit", <%= edit_helper(singular_table_name, type: :path) %>, class: "ml-3 font-medium text-blue-600 hover:underline" %>
+              <%%= button_to "Destroy", <%= model_resource_name(singular_table_name) %>, method: :delete, form_class: "ml-3 inline", class: "font-medium text-red-600 hover:underline cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+            </td>
+          </tr>
+        <%% end %>
+      </tbody>
+    </table>
+  </div>
+<%% else %>
+  <p class="rounded-lg border-2 border-dashed border-gray-300 px-6 py-12 text-center text-sm text-gray-600">No <%= human_name.pluralize.downcase %> found.</p>
+<%% end %>

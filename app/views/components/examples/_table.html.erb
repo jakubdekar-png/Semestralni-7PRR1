@@ -1,0 +1,25 @@
+<div class="overflow-x-auto rounded-lg border border-gray-200">
+  <table class="min-w-full divide-y divide-gray-200 text-sm">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="px-4 py-3 text-left font-semibold text-gray-900">Name</th>
+        <th class="px-4 py-3 text-left font-semibold text-gray-900">Owner</th>
+        <th class="px-4 py-3 text-left font-semibold text-gray-900">Due date</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-200 bg-white">
+      <% @projects.each do |project| %>
+        <tr>
+          <td class="px-4 py-3 font-medium text-gray-900"><%= link_to project.name, project_path(project), class: "hover:underline" %></td>
+          <td class="px-4 py-3 text-gray-700"><%= project.owner %></td>
+          <td class="px-4 py-3 text-gray-700"><%= project.due_date %></td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <%= link_to "Edit", edit_project_path(project), class: "font-medium text-blue-600 hover:underline" %>
+            <%= button_to "Destroy", project_path(project), method: :delete, form_class: "ml-3 inline", class: "font-medium text-red-600 hover:underline cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,9 @@
+cs:
+  simple_form:
+    "yes": "Ano"
+    "no": "Ne"
+    required:
+      text: "povinné"
+      mark: "*"
+    error_notification:
+      default_message: "Formulář obsahuje chyby:"

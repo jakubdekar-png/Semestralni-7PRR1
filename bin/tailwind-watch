@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# Rebuilds Tailwind CSS whenever a template changes, started by bin/dev.
+#
+# On Windows the project usually sits on an NTFS drive shared into the Docker
+# container, where file change events never arrive. The Windows run scripts
+# pass WINDIR into the container and the watcher then polls the files instead.
+require "bundler/setup"
+require "tailwindcss/commands"
+
+command = Tailwindcss::Commands.watch_command(always: true)
+command << "--poll" if ENV["WINDIR"]
+exec(*command)

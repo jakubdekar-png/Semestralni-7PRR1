@@ -1,0 +1,15 @@
+<%= simple_form_for @issue do |f| %>
+  <%= f.input :subject %>
+
+  <h3 class="mb-2 text-sm font-semibold text-gray-900">Time entries</h3>
+  <%= f.simple_fields_for :time_entries do |entry| %>
+    <div class="grid items-end gap-x-4 sm:grid-cols-4">
+      <%= entry.input :spent_on %>
+      <%= entry.input :hours %>
+      <%= entry.input :comments %>
+      <%= entry.input :_destroy, as: :boolean, label: "Remove" %>
+    </div>
+  <% end %>
+
+  <%= f.button :submit %>
+<% end %>
