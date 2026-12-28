@@ -6,7 +6,7 @@ class DashboardController < ApplicationController
     @terms_scope = ExamTerm.accessible_by(current_ability)
     @registrations_scope = TermRegistration.accessible_by(current_ability)
 
-    # KPI statistics using where, count, sum
+    # zakladni pocty a soucty pro karty nahore na dashboardu
     @subjects_count = @subjects_scope.count
     @total_credits = @subjects_scope.sum(:credits)
     @upcoming_terms_count = @terms_scope.upcoming.count
@@ -16,7 +16,7 @@ class DashboardController < ApplicationController
     @passing_grades_count = @registrations_scope.joins(:grade).where(grades: { passing: true }).count
     @graded_count = @registrations_scope.graded.count
 
-    # ActiveRecord joins + group + count / sum breakdowns
+    # rozpady pres joins + group na prehledove boxy
     @terms_by_subject = @terms_scope
       .joins(:subject)
       .group("subjects.code", "subjects.name")
@@ -36,13 +36,13 @@ class DashboardController < ApplicationController
       .count
       .sort_by { |(_, _), count| -count }
 
-    # Upcoming terms list without N+1 queries (includes)
+    # nejblizsi terminy - includes aby nevznikaly N+1 dotazy (hlida bullet)
     @upcoming_terms = @terms_scope
       .upcoming
       .includes(:subject, :room, :teacher, :term_registrations)
       .limit(5)
 
-    # Recent registrations without N+1 queries (includes)
+    # posledni zapisy studentu, taky pres includes
     @recent_registrations = @registrations_scope
       .includes(:grade, :student, exam_term: [ :subject, :room ])
       .order(created_at: :desc)

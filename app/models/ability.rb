@@ -7,13 +7,14 @@ class Ability
     return unless user.present?
 
     if user.admin?
-      can :manage, :all
+      can :manage, :all # admin muze vsechno vcetne ciselniku
       return
     end
 
     can :read, :dashboard
 
     if user.teacher? && user.teacher.present?
+      # pedagog vidi jen svoje predmety a muze vypisovat/hodnotit svoje terminy
       teacher = user.teacher
       taught_subject_ids = teacher.subject_ids
 
@@ -29,6 +30,7 @@ class Ability
 
       can [ :read, :update ], TermRegistration, exam_term: { teacher_id: teacher.id }
     elsif user.student? && user.student.present?
+      # student jen cte sve predmety a zapisuje/odhlasuje se na terminy
       student = user.student
       studied_subject_ids = student.subject_ids
 

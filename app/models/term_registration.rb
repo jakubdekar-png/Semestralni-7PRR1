@@ -64,7 +64,7 @@ class TermRegistration < ApplicationRecord
   end
 
   def send_registration_email
-    RegistrationMailer.registered(self).deliver_later
+    RegistrationMailer.registered(self).deliver_later # posle mail na pozadi po zapisu
   end
 
   def should_notify_grade?
@@ -92,6 +92,7 @@ class TermRegistration < ApplicationRecord
   end
 
   def term_capacity_not_exceeded
+    # pojistka kdyz uz je na terminu plno
     return if exam_term.blank?
 
     if exam_term.term_registrations.count >= exam_term.max_students
@@ -100,6 +101,7 @@ class TermRegistration < ApplicationRecord
   end
 
   def single_active_term_per_subject
+    # student nemuze byt zapsan na vic budoucich terminu ze stejneho predmetu
     return if student.blank? || exam_term.blank?
 
     has_active_term = TermRegistration
@@ -115,6 +117,7 @@ class TermRegistration < ApplicationRecord
   end
 
   def grade_matches_subject_completion_type
+    # aby neslo dat znamku ze zkousky u zapoctoveho predmetu a obracene
     return if grade.blank? || exam_term.blank?
 
     allowed = exam_term.subject.allowed_grade_types

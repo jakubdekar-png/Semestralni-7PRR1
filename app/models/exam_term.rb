@@ -97,6 +97,7 @@ class ExamTerm < ApplicationRecord
   private
 
   def set_default_registration_deadline
+    # kdyz ucitel nezada uzaverku tak dame 24h pred zacatkem
     return if registration_deadline.present? || starts_at.blank?
 
     self.registration_deadline = starts_at - 24.hours
@@ -109,6 +110,7 @@ class ExamTerm < ApplicationRecord
   end
 
   def starts_at_must_be_in_the_future
+    # termin nesmi byt v minulosti (vyjimka jen pro seedy)
     return if starts_at.blank?
 
     if starts_at <= Time.current
@@ -117,6 +119,7 @@ class ExamTerm < ApplicationRecord
   end
 
   def max_students_within_room_capacity
+    # hlidani kapacity mistnosti aby se nevypisovalo vic lidi nez se vejde
     return if max_students.blank? || room.blank?
 
     if max_students > room.capacity
@@ -125,6 +128,7 @@ class ExamTerm < ApplicationRecord
   end
 
   def teacher_must_teach_subject
+    # pedagog muze vypsat termin jen u sveho predmetu
     return if teacher.blank? || subject.blank?
 
     unless teacher.teaches?(subject)

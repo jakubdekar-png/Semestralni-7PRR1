@@ -47,6 +47,6 @@ class Room < ApplicationRecord
   private
 
   def normalize_code
-    self.code = code.to_s.strip.upcase if code.present?
+    self.code = code.to_s.strip.upcase if code.present? # sjednoceni kodu mistnosti na velka pismena
   end
 end

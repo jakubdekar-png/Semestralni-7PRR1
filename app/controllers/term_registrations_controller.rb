@@ -31,6 +31,7 @@ class TermRegistrationsController < ApplicationController
     @term_registration = TermRegistration.includes(:exam_term).find(params[:id])
     authorize! :destroy, @term_registration
 
+    # z probehleho nebo ohodnoceneho terminu uz se student nemuze odhlasit
     if @term_registration.exam_term.past? || @term_registration.grade_id.present?
       redirect_back fallback_location: exam_terms_path, alert: t("flash.term_registrations.cannot_unregister_past")
       return

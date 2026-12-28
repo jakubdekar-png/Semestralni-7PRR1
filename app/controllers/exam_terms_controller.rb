@@ -74,7 +74,7 @@ class ExamTermsController < ApplicationController
     new_materials = attributes.delete(:materials)
 
     if @exam_term.update(attributes)
-      @exam_term.materials.attach(new_materials) if new_materials.present?
+      @exam_term.materials.attach(new_materials) if new_materials.present? # pripoji nove prilohy bez smazani starych
       redirect_to @exam_term, notice: t("flash.exam_terms.updated")
     else
       load_form_collections
@@ -98,7 +98,7 @@ class ExamTermsController < ApplicationController
 
     registrations = @exam_term.term_registrations.includes(student: :user)
     registrations.each do |registration|
-      RegistrationMailer.term_reminder(@exam_term, registration.student).deliver_later
+      RegistrationMailer.term_reminder(@exam_term, registration.student).deliver_later # rozesle pripominky na pozadi
     end
 
     redirect_to @exam_term, notice: t("flash.exam_terms.reminder_sent", count: registrations.size)
