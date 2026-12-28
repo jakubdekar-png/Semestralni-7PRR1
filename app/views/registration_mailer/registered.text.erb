@@ -1,0 +1,15 @@
+<%= t("mailers.registration.registered.heading") %>
+
+Dobrý den, <%= @student.full_name %>,
+
+potvrzujeme Váš zápis na termín předmětu <%= @subject.code %> – <%= @subject.name %>.
+
+Datum a čas: <%= l(@exam_term.starts_at, format: :long) %>
+Místnost: <%= @exam_term.room.display_label %>
+Vyučující: <%= @exam_term.teacher.full_name_with_titles %>
+<% if @exam_term.note.present? %>
+Poznámka: <%= @exam_term.note %>
+<% end %>
+
+S pozdravem,
+Portál OSU Termíny

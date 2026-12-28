@@ -1,0 +1,19 @@
+<h1><%= t("mailers.registration.registered.heading") %></h1>
+
+<p>Dobrý den, <%= @student.full_name %>,</p>
+
+<p>
+  potvrzujeme Váš zápis na termín předmětu
+  <strong><%= @subject.code %> – <%= @subject.name %></strong>.
+</p>
+
+<ul>
+  <li><strong>Datum a čas:</strong> <%= l(@exam_term.starts_at, format: :long) %></li>
+  <li><strong>Místnost:</strong> <%= @exam_term.room.display_label %></li>
+  <li><strong>Vyučující:</strong> <%= @exam_term.teacher.full_name_with_titles %></li>
+  <% if @exam_term.note.present? %>
+    <li><strong>Poznámka:</strong> <%= @exam_term.note %></li>
+  <% end %>
+</ul>
+
+<p>S pozdravem,<br>Portál OSU Termíny</p>

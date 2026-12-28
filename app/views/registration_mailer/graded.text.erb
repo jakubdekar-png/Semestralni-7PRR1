@@ -1,0 +1,11 @@
+<%= t("mailers.registration.graded.heading") %>
+
+Dobrý den, <%= @student.full_name %>,
+
+u termínu předmětu <%= @subject.code %> – <%= @subject.name %> (<%= l(@exam_term.starts_at, format: :short) %>) Vám bylo zapsáno hodnocení: <%= @grade.display_label %>.
+<% if @term_registration.note.present? %>
+Poznámka vyučujícího: <%= @term_registration.note %>
+<% end %>
+
+S pozdravem,
+Portál OSU Termíny
