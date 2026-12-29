@@ -1,0 +1,74 @@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-2xl font-bold text-slate-900"><%= t(".title") %></h1>
+  <% if can?(:create, Room) %>
+    <%= link_to t(".new_button"), new_room_path, class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500" %>
+  <% end %>
+</div>
+
+<div class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+  <%= search_form_for @q, url: rooms_path, method: :get, html: { class: "grid grid-cols-1 gap-4 sm:grid-cols-4 items-end" } do |f| %>
+    <div>
+      <%= f.label :code_cont, Room.human_attribute_name(:code), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.search_field :code_cont, placeholder: "např. A201", class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+    <div>
+      <%= f.label :description_cont, Room.human_attribute_name(:description), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.search_field :description_cont, placeholder: "popis...", class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+    <div>
+      <%= f.label :capacity_gteq, "Min. kapacita", class: "block text-xs font-medium text-slate-700" %>
+      <%= f.number_field :capacity_gteq, min: 1, class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= f.submit t("actions.filter"), class: "rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-500 cursor-pointer" %>
+      <%= link_to t("actions.reset"), rooms_path, class: "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    </div>
+  <% end %>
+</div>
+
+<% if @rooms.any? %>
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+        <tr>
+          <th class="px-4 py-3"><%= sort_link(@q, :code, Room.human_attribute_name(:code)) %></th>
+          <th class="px-4 py-3"><%= sort_link(@q, :description, Room.human_attribute_name(:description)) %></th>
+          <th class="px-4 py-3"><%= Room.human_attribute_name(:building) %></th>
+          <th class="px-4 py-3"><%= sort_link(@q, :capacity, Room.human_attribute_name(:capacity)) %></th>
+          <th class="px-4 py-3">Vypsaných termínů</th>
+          <th class="px-4 py-3 text-right">Akce</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% @rooms.each do |room| %>
+          <tr class="hover:bg-slate-50">
+            <td class="whitespace-nowrap px-4 py-3 font-mono font-semibold text-indigo-700"><%= link_to room.code, room, class: "hover:underline" %></td>
+            <td class="px-4 py-3 font-medium text-slate-900"><%= room.description %></td>
+            <td class="px-4 py-3 text-slate-600"><%= room.building.presence || "–" %></td>
+            <td class="px-4 py-3 text-slate-700"><%= room.capacity %> míst</td>
+            <td class="px-4 py-3 text-slate-700"><%= room.exam_terms.length %></td>
+            <td class="whitespace-nowrap px-4 py-3 text-right">
+              <div class="inline-flex items-center gap-3">
+                <%= link_to t("actions.show"), room, class: "font-medium text-indigo-600 hover:underline" %>
+                <% if can?(:update, room) %>
+                  <%= link_to t("actions.edit"), edit_room_path(room), class: "font-medium text-slate-600 hover:text-slate-900" %>
+                <% end %>
+                <% if can?(:destroy, room) %>
+                  <%= button_to t("actions.delete"), room, method: :delete, form: { data: { turbo_confirm: t("actions.confirm_delete") } }, class: "font-medium text-red-600 hover:text-red-800 cursor-pointer" %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-6 flex justify-center">
+    <%= paginate @rooms %>
+  </div>
+<% else %>
+  <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+    <%= t(".empty") %>
+  </div>
+<% end %>

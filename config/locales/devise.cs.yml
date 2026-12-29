@@ -1,0 +1,16 @@
+cs:
+  devise:
+    failure:
+      already_authenticated: Již jste přihlášen(a).
+      invalid: Neplatný e-mail nebo heslo.
+      not_found_in_database: Neplatný e-mail nebo heslo.
+      timeout: Vaše relace vypršela, přihlaste se prosím znovu.
+      unauthenticated: Pro přístup do systému se musíte přihlásit.
+    sessions:
+      signed_in: Přihlášení proběhlo úspěšně.
+      signed_out: Odhlášení proběhlo úspěšně.
+      already_signed_out: Již jste odhlášen(a).
+      new:
+        sign_in: Přihlásit se
+        title: Přihlášení do portálu OSU Termíny
+        subtitle: Zadejte své univerzitní přihlašovací údaje.

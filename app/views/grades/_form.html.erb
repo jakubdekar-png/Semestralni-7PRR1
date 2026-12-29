@@ -1,0 +1,17 @@
+<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+  <%= simple_form_for @grade do |f| %>
+    <%= f.error_notification %>
+    <div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+      <%= f.input :label, placeholder: "např. Výborně" %>
+      <%= f.input :grade_type, collection: Grade::GRADE_TYPES, include_blank: false %>
+      <%= f.input :sort_order, input_html: { min: 0 } %>
+      <div class="pt-7">
+        <%= f.input :passing, as: :boolean %>
+      </div>
+    </div>
+    <div class="mt-6 flex items-center gap-3">
+      <%= f.button :submit, t("actions.save"), class: "rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>
+      <%= link_to t("actions.cancel"), grades_path, class: "rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,163 @@
+<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900"><%= t(".title") %></h1>
+    <p class="mt-1 text-sm text-slate-500"><%= t(".welcome", name: current_user.display_name) %> (<%= current_user.role_label %>)</p>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <% if can?(:create, ExamTerm) %>
+      <%= link_to t("exam_terms.index.new_button"), new_exam_term_path, class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500" %>
+    <% end %>
+    <% if can?(:read, ExamTerm) %>
+      <%= link_to (current_user.student? ? t("shared.navbar.listed_terms") : t("shared.navbar.my_terms")), exam_terms_path, class: "rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    <% end %>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <p class="text-sm font-medium text-slate-500"><%= t(".kpi.subjects") %></p>
+    <p class="mt-2 text-3xl font-bold text-slate-900"><%= @subjects_count %></p>
+    <p class="mt-1 text-xs text-slate-500"><%= t(".kpi.credits_subtitle", credits: @total_credits) %></p>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <p class="text-sm font-medium text-slate-500"><%= t(".kpi.upcoming_terms") %></p>
+    <p class="mt-2 text-3xl font-bold text-indigo-600"><%= @upcoming_terms_count %></p>
+    <p class="mt-1 text-xs text-slate-500"><%= t(".kpi.past_terms_subtitle", count: @past_terms_count) %></p>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <p class="text-sm font-medium text-slate-500"><%= t(".kpi.capacity") %></p>
+    <p class="mt-2 text-3xl font-bold text-emerald-600"><%= @upcoming_capacity_sum %></p>
+    <p class="mt-1 text-xs text-slate-500"><%= t(".kpi.capacity_subtitle") %></p>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <p class="text-sm font-medium text-slate-500"><%= t(".kpi.registrations") %></p>
+    <p class="mt-2 text-3xl font-bold text-slate-900"><%= @registrations_count %></p>
+    <p class="mt-1 text-xs text-slate-500"><%= t(".kpi.graded_subtitle", passing: @passing_grades_count, graded: @graded_count) %></p>
+  </div>
+</div>
+
+<!-- ActiveRecord Group / Joins / Sum / Count Breakdowns -->
+<div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".terms_by_subject") %></h2>
+    <% if @terms_by_subject.any? %>
+      <ul class="divide-y divide-slate-100 text-sm">
+        <% @terms_by_subject.each do |(code, name), count| %>
+          <li class="flex items-center justify-between py-2">
+            <div>
+              <span class="font-semibold text-indigo-700"><%= code %></span>
+              <span class="ml-1 text-slate-600"><%= name %></span>
+            </div>
+            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-700"><%= count %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+    <% end %>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".capacity_by_room") %></h2>
+    <% if @capacity_by_room.any? %>
+      <ul class="divide-y divide-slate-100 text-sm">
+        <% @capacity_by_room.each do |room_code, total_spots| %>
+          <li class="flex items-center justify-between py-2">
+            <span class="font-medium text-slate-800"><%= room_code %></span>
+            <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700"><%= total_spots %> míst</span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+    <% end %>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".grades_breakdown") %></h2>
+    <% if @grades_breakdown.any? %>
+      <ul class="divide-y divide-slate-100 text-sm">
+        <% @grades_breakdown.each do |(label, passing), count| %>
+          <li class="flex items-center justify-between py-2">
+            <span class="font-medium <%= passing ? 'text-emerald-700' : 'text-red-700' %>"><%= label %></span>
+            <span class="rounded-full <%= passing ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' %> px-2.5 py-0.5 font-semibold"><%= count %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+    <% end %>
+  </div>
+</div>
+
+<!-- Upcoming Terms & Recent Registrations -->
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-base font-semibold text-slate-900"><%= t(".upcoming_list") %></h2>
+      <%= link_to t("actions.show"), exam_terms_path(timeframe: "upcoming"), class: "text-xs font-medium text-indigo-600 hover:underline" %>
+    </div>
+
+    <% if @upcoming_terms.any? %>
+      <div class="divide-y divide-slate-100">
+        <% @upcoming_terms.each do |term| %>
+          <div class="flex items-center justify-between gap-3 py-3 text-sm">
+            <div>
+              <%= link_to term, class: "font-semibold text-slate-900 hover:text-indigo-600" do %>
+                <%= term.subject.code %> – <%= term.subject.name %>
+              <% end %>
+              <p class="text-xs text-slate-500">
+                <%= l(term.starts_at, format: :short) %> • <%= term.room.code %> • <%= term.teacher.full_name_with_titles %>
+              </p>
+            </div>
+            <span class="shrink-0 rounded-full <%= term.full? ? 'bg-red-100 text-red-700' : 'bg-indigo-50 text-indigo-700' %> px-2.5 py-0.5 text-xs font-semibold">
+              <%= term.registrations_count %> / <%= term.max_students %>
+            </span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+    <% end %>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-base font-semibold text-slate-900"><%= t(".recent_registrations") %></h2>
+      <%= link_to t("actions.show"), term_registrations_path, class: "text-xs font-medium text-indigo-600 hover:underline" %>
+    </div>
+
+    <% if @recent_registrations.any? %>
+      <div class="divide-y divide-slate-100">
+        <% @recent_registrations.each do |reg| %>
+          <div class="flex items-center justify-between gap-3 py-3 text-sm">
+            <div>
+              <p class="font-medium text-slate-900">
+                <%= reg.exam_term.subject.code %> – <%= reg.student.full_name %>
+              </p>
+              <p class="text-xs text-slate-500">
+                <%= l(reg.exam_term.starts_at, format: :short) %> • <%= reg.exam_term.room.code %>
+              </p>
+            </div>
+            <% if reg.grade.present? %>
+              <span class="shrink-0 rounded-full <%= reg.grade.passing? ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' %> px-2.5 py-0.5 text-xs font-semibold">
+                <%= reg.grade.label %>
+              </span>
+            <% else %>
+              <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                <%= t("term_registrations.index.ungraded") %>
+              </span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<% page_title = if current_user.teacher?
+                  t(".teacher_title")
+                elsif current_user.student?
+                  t(".student_title")
+                else
+                  t(".admin_title")
+                end %>
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900"><%= page_title %></h1>
+    <div class="mt-2 inline-flex rounded-lg border border-slate-200 bg-white p-1 text-xs font-medium">
+      <%= link_to t(".all_terms"), exam_terms_path(timeframe: "all", q: params[:q]&.permit!), class: "rounded-md px-3 py-1.5 #{@timeframe == 'all' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'}" %>
+      <%= link_to t(".upcoming_terms"), exam_terms_path(timeframe: "upcoming", q: params[:q]&.permit!), class: "rounded-md px-3 py-1.5 #{@timeframe == 'upcoming' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'}" %>
+      <%= link_to t(".past_terms"), exam_terms_path(timeframe: "past", q: params[:q]&.permit!), class: "rounded-md px-3 py-1.5 #{@timeframe == 'past' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'}" %>
+    </div>
+  </div>
+
+  <% if can?(:create, ExamTerm) %>
+    <%= link_to t(".new_button"), new_exam_term_path, class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500" %>
+  <% end %>
+</div>
+
+<!-- Ransack Filter Form (attributes + associations) -->
+<div class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+  <%= search_form_for @q, url: exam_terms_path, method: :get, html: { class: "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6 items-end" } do |f| %>
+    <%= hidden_field_tag :timeframe, @timeframe %>
+
+    <div>
+      <%= f.label :subject_id_eq, t(".filter_subject"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.collection_select :subject_id_eq, @filter_subjects, :id, :display_label, { include_blank: "Všechny předměty" }, class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div>
+      <%= f.label :room_id_eq, t(".filter_room"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.collection_select :room_id_eq, @filter_rooms, :id, :code, { include_blank: "Všechny místnosti" }, class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div>
+      <%= f.label :teacher_last_name_cont, t(".filter_teacher"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.search_field :teacher_last_name_cont, placeholder: "např. Novák", class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div>
+      <%= f.label :note_cont, t(".filter_note"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.search_field :note_cont, placeholder: "hledat v poznámce...", class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div>
+      <%= f.label :starts_at_gteq, t(".filter_from"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.date_field :starts_at_gteq, class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <%= f.submit t("actions.filter"), class: "rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-500 cursor-pointer" %>
+      <%= link_to t("actions.reset"), exam_terms_path, class: "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    </div>
+  <% end %>
+</div>
+
+<% if @exam_terms.any? %>
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+          <tr>
+            <th class="px-4 py-3"><%= sort_link(@q, :starts_at, ExamTerm.human_attribute_name(:starts_at)) %></th>
+            <th class="px-4 py-3"><%= sort_link(@q, :subject_name, ExamTerm.human_attribute_name(:subject)) %></th>
+            <th class="px-4 py-3"><%= sort_link(@q, :room_code, ExamTerm.human_attribute_name(:room)) %></th>
+            <th class="px-4 py-3"><%= sort_link(@q, :teacher_last_name, ExamTerm.human_attribute_name(:teacher)) %></th>
+            <th class="px-4 py-3"><%= sort_link(@q, :max_students, "Obsazenost") %></th>
+            <th class="px-4 py-3"><%= ExamTerm.human_attribute_name(:note) %></th>
+            <th class="px-4 py-3 text-right">Akce</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% @exam_terms.each do |term| %>
+            <tr class="hover:bg-slate-50">
+              <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+                <%= l(term.starts_at, format: :short) %>
+                <% if term.past? %>
+                  <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600"><%= t(".status_past") %></span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3">
+                <%= link_to term.subject, class: "font-semibold text-indigo-700 hover:underline" do %>
+                  <%= term.subject.code %>
+                <% end %>
+                <div class="text-xs text-slate-500"><%= term.subject.name %> (<%= term.subject.completion_type %>)</div>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-700"><%= term.room.code %></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-700"><%= term.teacher.full_name_with_titles %></td>
+              <td class="whitespace-nowrap px-4 py-3">
+                <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold <%= term.full? ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700' %>">
+                  <%= term.registrations_count %> / <%= term.max_students %>
+                </span>
+              </td>
+              <td class="max-w-xs truncate px-4 py-3 text-slate-600"><%= term.note.presence || "–" %></td>
+              <td class="whitespace-nowrap px-4 py-3 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <%= link_to t("actions.show"), term, class: "font-medium text-indigo-600 hover:underline" %>
+
+                  <% if current_user.student? && current_user.student.present? %>
+                    <% my_reg = @student_registrations_by_term[term.id] %>
+                    <% if my_reg.present? %>
+                      <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-800"><%= t(".status_registered") %></span>
+                      <% if term.upcoming? && my_reg.grade_id.blank? && can?(:destroy, my_reg) %>
+                        <%= button_to t(".unregister_button"), term_registration_path(my_reg), method: :delete, class: "rounded-md border border-red-300 bg-white px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer" %>
+                      <% end %>
+                    <% elsif term.upcoming? %>
+                      <% if @student_active_subject_ids.include?(term.subject_id) %>
+                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"><%= t(".status_other_term") %></span>
+                      <% elsif term.full? %>
+                        <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"><%= t(".status_full") %></span>
+                      <% elsif can?(:create, TermRegistration) %>
+                        <%= button_to t(".register_button"), exam_term_term_registrations_path(term), method: :post, class: "rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer" %>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+
+                  <% if can?(:update, term) %>
+                    <%= link_to t("actions.edit"), edit_exam_term_path(term), class: "font-medium text-slate-600 hover:text-slate-900" %>
+                  <% end %>
+                  <% if can?(:destroy, term) %>
+                    <%= button_to t("actions.delete"), term, method: :delete, form: { data: { turbo_confirm: t("actions.confirm_delete") } }, class: "font-medium text-red-600 hover:text-red-800 cursor-pointer" %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-6 flex justify-center">
+    <%= paginate @exam_terms %>
+  </div>
+<% else %>
+  <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+    <%= t(".empty") %>
+  </div>
+<% end %>

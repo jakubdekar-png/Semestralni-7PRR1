@@ -1,0 +1,34 @@
+<% link_cls = ->(active) { active ? "text-indigo-600 font-semibold" : "text-slate-600 hover:text-slate-900" } %>
+
+<% if can?(:read, :dashboard) %>
+  <%= link_to t("shared.navbar.dashboard"), root_path, class: link_cls.call(controller_name == "dashboard") %>
+<% end %>
+
+<% if can?(:read, Subject) %>
+  <% subjects_label = current_user.admin? ? t("shared.navbar.subjects") : t("shared.navbar.my_subjects") %>
+  <%= link_to subjects_label, subjects_path, class: link_cls.call(controller_name == "subjects") %>
+<% end %>
+
+<% if can?(:read, ExamTerm) %>
+  <% terms_label = if current_user.teacher?
+                     t("shared.navbar.my_terms")
+                   elsif current_user.student?
+                     t("shared.navbar.listed_terms")
+                   else
+                     t("shared.navbar.exam_terms")
+                   end %>
+  <%= link_to terms_label, exam_terms_path, class: link_cls.call(controller_name == "exam_terms") %>
+<% end %>
+
+<% if can?(:read, TermRegistration) %>
+  <% regs_label = current_user.student? ? t("shared.navbar.my_registrations") : t("shared.navbar.registrations") %>
+  <%= link_to regs_label, term_registrations_path, class: link_cls.call(controller_name == "term_registrations") %>
+<% end %>
+
+<% if can?(:read, Room) %>
+  <%= link_to t("shared.navbar.rooms"), rooms_path, class: link_cls.call(controller_name == "rooms") %>
+<% end %>
+
+<% if can?(:read, Grade) %>
+  <%= link_to t("shared.navbar.grades"), grades_path, class: link_cls.call(controller_name == "grades") %>
+<% end %>

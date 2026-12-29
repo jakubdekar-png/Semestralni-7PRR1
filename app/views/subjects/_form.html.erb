@@ -1,0 +1,44 @@
+<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+  <%= simple_form_for @subject do |f| %>
+    <%= f.error_notification %>
+
+    <div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+      <%= f.input :code, placeholder: "např. ROR" %>
+      <%= f.input :name, placeholder: "Ruby on Rails" %>
+      <%= f.input :credits, input_html: { min: 1, max: 30 } %>
+      <%= f.input :completion_type, collection: Subject::COMPLETION_TYPES, include_blank: false %>
+      <%= f.input :lecture_hours, input_html: { min: 0, max: 20 } %>
+      <%= f.input :seminar_hours, input_html: { min: 0, max: 20 } %>
+    </div>
+
+    <%= f.input :annotation, input_html: { rows: 4 } %>
+    <%= f.input :syllabus, as: :file %>
+
+    <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <h3 class="mb-3 text-sm font-semibold text-slate-800">Přiřazení pedagogové (nested attributes)</h3>
+      <%= f.simple_fields_for :teacher_subjects do |tsf| %>
+        <div class="mb-2 flex items-center gap-4">
+          <div class="flex-1">
+            <%= tsf.input :teacher_id,
+                          collection: @teachers,
+                          label_method: :full_name_with_titles,
+                          value_method: :id,
+                          include_blank: "– Vyberte pedagoga –",
+                          label: false,
+                          wrapper_html: { class: "mb-0" } %>
+          </div>
+          <% if tsf.object.persisted? %>
+            <label class="flex items-center gap-1.5 text-xs text-red-700">
+              <%= tsf.check_box :_destroy %> Odebrat
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="mt-6 flex items-center gap-3">
+      <%= f.button :submit, t("actions.save"), class: "rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>
+      <%= link_to t("actions.cancel"), subjects_path, class: "rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    </div>
+  <% end %>
+</div>

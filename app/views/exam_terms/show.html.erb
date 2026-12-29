@@ -1,0 +1,161 @@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <%= link_to "← #{t('.back')}", exam_terms_path, class: "text-sm font-medium text-indigo-600 hover:underline" %>
+    <h1 class="mt-1 text-2xl font-bold text-slate-900">
+      <%= @exam_term.subject.code %> – <%= @exam_term.subject.name %>
+    </h1>
+    <p class="mt-1 text-sm text-slate-500">
+      <%= l(@exam_term.starts_at, format: :long) %> • Místnost <%= @exam_term.room.display_label %>
+    </p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <% if current_user.student? && current_user.student.present? %>
+      <% if @my_registration.present? %>
+        <span class="rounded-full bg-indigo-100 px-3 py-1.5 text-sm font-semibold text-indigo-800">
+          <%= t("exam_terms.index.status_registered") %>
+          <% if @my_registration.grade.present? %>
+            – <%= @my_registration.grade.display_label %>
+          <% end %>
+        </span>
+        <% if @exam_term.upcoming? && @my_registration.grade_id.blank? && can?(:destroy, @my_registration) %>
+          <%= button_to t("exam_terms.index.unregister_button"), term_registration_path(@my_registration), method: :delete, class: "rounded-md border border-red-300 bg-white px-3.5 py-2 text-sm font-medium text-red-700 hover:bg-red-50 cursor-pointer" %>
+        <% end %>
+      <% elsif @exam_term.upcoming? && can?(:create, TermRegistration) %>
+        <%= button_to t("exam_terms.index.register_button"), exam_term_term_registrations_path(@exam_term), method: :post, class: "rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 cursor-pointer" %>
+      <% end %>
+    <% end %>
+
+    <% if can?(:send_reminder, @exam_term) && @exam_term.term_registrations.any? %>
+      <%= button_to t(".send_reminder"), send_reminder_exam_term_path(@exam_term), method: :post, class: "rounded-md border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 cursor-pointer" %>
+    <% end %>
+
+    <% if can?(:update, @exam_term) %>
+      <%= link_to t("actions.edit"), edit_exam_term_path(@exam_term), class: "rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    <% end %>
+
+    <% if can?(:destroy, @exam_term) %>
+      <%= button_to t("actions.delete"), @exam_term, method: :delete, form: { data: { turbo_confirm: t("actions.confirm_delete") } }, class: "rounded-md bg-red-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-red-500 cursor-pointer" %>
+    <% end %>
+  </div>
+</div>
+
+<!-- Details Card -->
+<div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
+    <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm">
+      <div>
+        <dt class="font-medium text-slate-500"><%= ExamTerm.human_attribute_name(:teacher) %></dt>
+        <dd class="mt-1 font-semibold text-slate-900"><%= @exam_term.teacher.full_name_with_titles %></dd>
+      </div>
+      <div>
+        <dt class="font-medium text-slate-500"><%= ExamTerm.human_attribute_name(:room) %></dt>
+        <dd class="mt-1 font-semibold text-slate-900"><%= @exam_term.room.display_label %></dd>
+      </div>
+      <div>
+        <dt class="font-medium text-slate-500"><%= ExamTerm.human_attribute_name(:registration_deadline) %></dt>
+        <dd class="mt-1 text-slate-900"><%= @exam_term.registration_deadline ? l(@exam_term.registration_deadline, format: :short) : "–" %></dd>
+      </div>
+      <div>
+        <dt class="font-medium text-slate-500">Obsazenost</dt>
+        <dd class="mt-1 font-semibold text-slate-900">
+          <%= t(".spots_info", count: @exam_term.registrations_count, max: @exam_term.max_students, remaining: @exam_term.remaining_spots) %>
+        </dd>
+      </div>
+      <div class="sm:col-span-2">
+        <dt class="font-medium text-slate-500"><%= ExamTerm.human_attribute_name(:note) %></dt>
+        <dd class="mt-1 text-slate-800"><%= @exam_term.note.presence || "–" %></dd>
+      </div>
+    </dl>
+
+    <% if @exam_term.instructions.present? %>
+      <div class="mt-6 border-t border-slate-200 pt-5">
+        <h2 class="mb-2 text-sm font-semibold text-slate-900"><%= t(".instructions_heading") %></h2>
+        <div class="trix-content prose prose-sm max-w-none text-slate-700">
+          <%= @exam_term.instructions %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Active Storage Attachments -->
+  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+    <h2 class="mb-3 text-base font-semibold text-slate-900"><%= t(".materials_heading") %></h2>
+    <% if @exam_term.materials.attached? %>
+      <ul class="divide-y divide-slate-100 text-sm">
+        <% @exam_term.materials.each do |file| %>
+          <li class="flex items-center justify-between gap-2 py-2.5">
+            <span class="truncate font-medium text-slate-800"><%= file.filename.to_s %></span>
+            <%= link_to "Stáhnout", rails_blob_path(file, disposition: "attachment"), class: "shrink-0 rounded bg-slate-100 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50" %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-sm text-slate-500"><%= t(".no_materials") %></p>
+    <% end %>
+  </div>
+</div>
+
+<!-- Nested Attributes Grading Section (Teacher & Admin) -->
+<% if can?(:grade, @exam_term) %>
+  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-lg font-semibold text-slate-900"><%= t(".registrations_heading") %></h2>
+      <span class="text-xs text-slate-500">Typ ukončení předmětu: <strong><%= @exam_term.subject.completion_type %></strong></span>
+    </div>
+
+    <% if @exam_term.term_registrations.any? %>
+      <%= simple_form_for @exam_term, url: grade_exam_term_path(@exam_term), method: :patch do |f| %>
+        <%= f.error_notification %>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
+              <tr>
+                <th class="px-3 py-2.5">Kód</th>
+                <th class="px-3 py-2.5">Student</th>
+                <th class="px-3 py-2.5">Zapsán</th>
+                <th class="px-3 py-2.5">Hodnocení</th>
+                <th class="px-3 py-2.5">Poznámka vyučujícího</th>
+                <th class="px-3 py-2.5 text-center">Odebrat</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <%= f.simple_fields_for :term_registrations do |rf| %>
+                <% reg = rf.object %>
+                <tr>
+                  <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-slate-600"><%= reg.student.student_code %></td>
+                  <td class="whitespace-nowrap px-3 py-2 font-medium text-slate-900"><%= reg.student.full_name %></td>
+                  <td class="whitespace-nowrap px-3 py-2 text-xs text-slate-500">
+                    <%= reg.registered_at ? l(reg.registered_at, format: :short) : "–" %>
+                  </td>
+                  <td class="px-3 py-2">
+                    <%= rf.input :grade_id,
+                                 collection: @available_grades,
+                                 label_method: :display_label,
+                                 value_method: :id,
+                                 include_blank: "– Nehodnoceno –",
+                                 label: false,
+                                 wrapper_html: { class: "mb-0" } %>
+                  </td>
+                  <td class="px-3 py-2">
+                    <%= rf.input :note, label: false, placeholder: "Volitelná poznámka...", wrapper_html: { class: "mb-0" } %>
+                  </td>
+                  <td class="px-3 py-2 text-center">
+                    <%= rf.check_box :_destroy, class: "h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-600" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+          <%= f.button :submit, t(".grade_save_button"), class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-slate-500"><%= t(".no_registrations") %></p>
+    <% end %>
+  </div>
+<% end %>

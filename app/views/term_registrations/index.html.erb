@@ -1,0 +1,76 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-900">
+    <%= current_user.student? ? t(".student_title") : t(".title") %>
+  </h1>
+</div>
+
+<% if @term_registrations.any? %>
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+          <tr>
+            <th class="px-4 py-3"><%= sort_link(@q, :exam_term_starts_at, "Termín") %></th>
+            <th class="px-4 py-3">Předmět</th>
+            <% unless current_user.student? %>
+              <th class="px-4 py-3">Student</th>
+            <% end %>
+            <th class="px-4 py-3">Místnost</th>
+            <th class="px-4 py-3">Vyučující</th>
+            <th class="px-4 py-3">Hodnocení</th>
+            <th class="px-4 py-3">Poznámka</th>
+            <th class="px-4 py-3 text-right">Akce</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% @term_registrations.each do |reg| %>
+            <tr class="hover:bg-slate-50">
+              <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+                <%= l(reg.exam_term.starts_at, format: :short) %>
+              </td>
+              <td class="px-4 py-3">
+                <%= link_to reg.exam_term, class: "font-semibold text-indigo-700 hover:underline" do %>
+                  <%= reg.exam_term.subject.code %> – <%= reg.exam_term.subject.name %>
+                <% end %>
+              </td>
+              <% unless current_user.student? %>
+                <td class="whitespace-nowrap px-4 py-3 text-slate-700">
+                  <%= reg.student.student_code %> – <%= reg.student.full_name %>
+                </td>
+              <% end %>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-700"><%= reg.exam_term.room.code %></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-700"><%= reg.exam_term.teacher.full_name_with_titles %></td>
+              <td class="whitespace-nowrap px-4 py-3">
+                <% if reg.grade.present? %>
+                  <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold <%= reg.grade.passing? ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' %>">
+                    <%= reg.grade.display_label %>
+                  </span>
+                <% else %>
+                  <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                    <%= t(".ungraded") %>
+                  </span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3 text-slate-600"><%= reg.note.presence || "–" %></td>
+              <td class="whitespace-nowrap px-4 py-3 text-right">
+                <% if current_user.student? && reg.exam_term.upcoming? && reg.grade_id.blank? && can?(:destroy, reg) %>
+                  <%= button_to t("exam_terms.index.unregister_button"), term_registration_path(reg), method: :delete, class: "rounded-md border border-red-300 bg-white px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer" %>
+                <% else %>
+                  <%= link_to t("actions.show"), reg.exam_term, class: "font-medium text-indigo-600 hover:underline" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-6 flex justify-center">
+    <%= paginate @term_registrations %>
+  </div>
+<% else %>
+  <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+    <%= t(".empty") %>
+  </div>
+<% end %>

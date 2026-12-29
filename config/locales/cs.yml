@@ -1,0 +1,292 @@
+cs:
+  app:
+    name: OSU Termíny
+    subtitle: Portál pro správu termínů zápočtů a zkoušek
+  enums:
+    user:
+      role:
+        student: Student
+        teacher: Pedagog
+        admin: Administrátor
+  errors:
+    access_denied: Nemáte oprávnění k provedení této akce.
+  shared:
+    navbar:
+      brand: OSU Termíny
+      dashboard: Přehled
+      my_subjects: Moje předměty
+      subjects: Předměty
+      my_terms: Moje termíny
+      listed_terms: Vypsané termíny
+      exam_terms: Termíny zkoušek
+      my_registrations: Moje zápisy
+      registrations: Zápisy studentů
+      rooms: Místnosti
+      grades: Hodnocení
+      emails: E-maily
+      sign_in: Přihlásit se
+      sign_out: Odhlásit se
+  actions:
+    show: Detail
+    edit: Upravit
+    delete: Smazat
+    back: Zpět
+    cancel: Zrušit
+    save: Uložit
+    filter: Filtrovat
+    reset: Vymazat filtr
+    confirm_delete: Opravdu chcete tento záznam smazat?
+  flash:
+    exam_terms:
+      created: Termín byl úspěšně vypsán.
+      updated: Termín byl úspěšně upraven.
+      destroyed: Termín byl odstraněn.
+      graded: Hodnocení studentů bylo úspěšně uloženo.
+      reminder_sent: "Připomínka termínu byla zařazena k odeslání (%{count} studentů)."
+    term_registrations:
+      created: Úspěšně jste se zapsal(a) na termín. Potvrzení bylo odesláno e-mailem.
+      destroyed: Byl(a) jste úspěšně odhlášen(a) z termínu.
+      cannot_unregister_past: Z proběhlého nebo již ohodnoceného termínu se nelze odhlásit.
+    subjects:
+      created: Předmět byl úspěšně vytvořen.
+      updated: Předmět byl úspěšně upraven.
+      destroyed: Předmět byl odstraněn.
+    rooms:
+      created: Místnost byla úspěšně vytvořena.
+      updated: Místnost byla úspěšně upravena.
+      destroyed: Místnost byla odstraněna.
+    grades:
+      created: Hodnocení bylo úspěšně přidáno.
+      updated: Hodnocení bylo úspěšně upraveno.
+      destroyed: Hodnocení bylo odstraněno.
+  mailers:
+    registration:
+      registered:
+        subject: "[OSU Termíny] Potvrzení zápisu na termín – %{subject}"
+        heading: Potvrzení zápisu na termín
+      graded:
+        subject: "[OSU Termíny] Zapsáno nové hodnocení – %{subject}"
+        heading: Nové hodnocení z předmětu
+      term_reminder:
+        subject: "[OSU Termíny] Připomínka termínu – %{subject}"
+        heading: Připomínka blížícího se termínu
+  dashboard:
+    index:
+      title: Přehled portálu
+      welcome: "Vítejte, %{name}"
+      kpi:
+        subjects: Předměty
+        credits_subtitle: "Celkem %{credits} kreditů"
+        upcoming_terms: Nadcházející termíny
+        past_terms_subtitle: "%{count} již proběhlých"
+        capacity: Volná / vypsaná kapacita
+        capacity_subtitle: "Součet max. míst budoucích termínů"
+        registrations: Zápisy na termíny
+        graded_subtitle: "%{passing} úspěšných z %{graded} hodnocených"
+      terms_by_subject: Počet vypsaných termínů podle předmětu
+      capacity_by_room: Vypsaná kapacita budoucích termínů podle místností
+      grades_breakdown: Rozložení zapsaných hodnocení
+      upcoming_list: Nejbližší vypsané termíny
+      recent_registrations: Poslední zápisy na termíny
+      no_data: Zatím nejsou k dispozici žádná data.
+  exam_terms:
+    index:
+      teacher_title: Moje termíny
+      student_title: Vypsané termíny
+      admin_title: Správa termínů zápočtů a zkoušek
+      new_button: Vypsat nový termín
+      all_terms: Všechny termíny
+      upcoming_terms: Nadcházející
+      past_terms: Proběhlé
+      filter_subject: Předmět
+      filter_room: Místnost
+      filter_teacher: Příjmení pedagoga
+      filter_note: Poznámka
+      filter_from: Datum od
+      filter_to: Datum do
+      status_registered: Zapsáno
+      status_full: Obsazeno
+      status_other_term: Zapsán jiný termín
+      status_past: Proběhlý
+      register_button: Zapsat se
+      unregister_button: Odhlásit se
+      empty: Nebyly nalezeny žádné vypsané termíny.
+    show:
+      back: Zpět na termíny
+      instructions_heading: Podrobné pokyny ke zkoušce / zápočtu
+      materials_heading: Přiložené materiály
+      no_materials: K tomuto termínu nejsou přiloženy žádné soubory.
+      send_reminder: Odeslat připomínku e-mailem
+      registrations_heading: Přihlášení studenti a hodnocení
+      grade_save_button: Uložit hodnocení studentů
+      no_registrations: Na tento termín zatím není přihlášen žádný student.
+      spots_info: "Přihlášeno %{count} z %{max} (volných míst: %{remaining})"
+    new:
+      title: Vypsat nový termín
+    edit:
+      title: Upravit termín
+    form:
+      materials_hint: Můžete nahrát zadání, vzorový test nebo instrukce (PDF, DOCX, obrázky).
+      deadline_hint: Necháte-li prázdné, nastaví se automaticky 24 hodin před začátkem termínu.
+  subjects:
+    index:
+      teacher_title: Moje předměty
+      student_title: Moje předměty
+      admin_title: Správa předmětů
+      new_button: Nový předmět
+      filter_code: Zkratka
+      filter_name: Název předmětu
+      filter_completion: Ukončení
+      filter_teacher: Příjmení vyučujícího
+      empty: Nebyly nalezeny žádné předměty.
+    show:
+      teachers: Vyučující
+      annotation: Anotace předmětu
+      syllabus: Sylabus předmětu
+      download_syllabus: Stáhnout sylabus
+      no_syllabus: Sylabus nebyl nahrán.
+      terms_heading: Vypsané termíny tohoto předmětu
+      no_terms: Pro tento předmět zatím nejsou vypsány žádné termíny.
+    new:
+      title: Nový předmět
+    edit:
+      title: Upravit předmět
+  rooms:
+    index:
+      title: Místnosti
+      new_button: Nová místnost
+      empty: Nebyly nalezeny žádné místnosti.
+    new:
+      title: Nová místnost
+    edit:
+      title: Upravit místnost
+  grades:
+    index:
+      title: Číselník hodnocení
+      new_button: Nové hodnocení
+      empty: Zatím nejsou definována žádná hodnocení.
+    new:
+      title: Nové hodnocení
+    edit:
+      title: Upravit hodnocení
+  term_registrations:
+    index:
+      student_title: Moje zápisy a hodnocení
+      title: Zápisy studentů na termíny
+      ungraded: Nehodnoceno
+      empty: Zatím nemáte žádné zápisy na termíny.
+  activerecord:
+    models:
+      user: Uživatel
+      teacher: Pedagog
+      student: Student
+      room: Místnost
+      subject: Předmět
+      grade: Výsledek hodnocení
+      exam_term: Vypsaný termín
+      term_registration: Zápis na termín
+      teacher_subject: Přiřazení pedagoga k předmětu
+      student_subject: Zápis studenta na předmět
+    attributes:
+      user:
+        email: E-mail
+        password: Heslo
+        remember_me: Zapamatovat přihlášení
+        role: Role
+      room:
+        code: Zkratka místnosti
+        description: Popis místnosti
+        capacity: Kapacita
+        building: Budova
+      teacher:
+        teacher_code: Kód pedagoga
+        first_name: Jméno
+        last_name: Příjmení
+        title_before: Tituly před jménem
+        title_after: Tituly za jménem
+        department: Katedra
+      student:
+        student_code: Kód studenta
+        first_name: Jméno
+        last_name: Příjmení
+        study_program: Studijní program
+        study_year: Ročník
+        gdpr_consent: Souhlas se zpracováním údajů
+      subject:
+        code: Zkratka předmětu
+        name: Název předmětu
+        credits: Počet kreditů
+        lecture_hours: Hodiny přednášek
+        seminar_hours: Hodiny cvičení
+        completion_type: Ukončení
+        annotation: Anotace
+        syllabus: Sylabus (soubor)
+      grade:
+        label: Popis hodnocení
+        grade_type: Typ (Zp/Zk)
+        passing: Úspěšné splnění
+        sort_order: Pořadí
+      exam_term:
+        subject: Předmět
+        subject_id: Předmět
+        room: Místnost
+        room_id: Místnost
+        teacher: Pedagog
+        teacher_id: Pedagog
+        starts_at: Datum a čas konání
+        registration_deadline: Uzávěrka přihlašování
+        max_students: Max. počet přihlášených
+        note: Poznámka
+        instructions: Podrobné pokyny (formátovaný text)
+        materials: Přiložené materiály
+      term_registration:
+        exam_term: Termín
+        student: Student
+        grade: Hodnocení
+        grade_id: Hodnocení
+        note: Poznámka vyučujícího
+        registered_at: Datum zápisu
+      teacher_subject:
+        teacher: Pedagog
+        teacher_id: Pedagog
+    errors:
+      models:
+        room:
+          attributes:
+            code:
+              invalid_room_code: musí mít formát 1–2 velká písmena a 2–3 číslice (např. A201 nebo L104)
+        subject:
+          attributes:
+            code:
+              invalid_subject_code: smí obsahovat pouze 2 až 10 velkých písmen a číslic (např. ROR, DB1)
+        teacher:
+          attributes:
+            teacher_code:
+              invalid_teacher_code: musí začínat písmenem P následovaným 3–6 číslicemi (např. P001)
+        student:
+          attributes:
+            student_code:
+              invalid_student_code: musí začínat písmenem S následovaným 3–6 číslicemi (např. S001)
+            gdpr_consent:
+              must_be_accepted: musí být udělen pro evidenci studenta v systému
+        exam_term:
+          attributes:
+            starts_at:
+              must_be_in_the_future: musí být v budoucnosti – nelze vypsat termín na uplynulé datum a čas
+            registration_deadline:
+              must_be_before_starts_at: musí být dříve než datum a čas konání termínu
+            max_students:
+              exceeds_room_capacity: "nesmí překročit kapacitu zvolené místnosti (%{capacity} míst)"
+            subject:
+              teacher_does_not_teach_subject: není vyučován zvoleným pedagogem
+        term_registration:
+          attributes:
+            student_id:
+              already_registered: je na tento termín již zapsán
+            grade:
+              incompatible_grade_type: "neodpovídá typu ukončení předmětu (povoleno: %{expected})"
+            base:
+              student_does_not_study_subject: Nelze se zapsat na termín předmětu, který nestudujete.
+              cannot_register_for_past_term: Na již proběhlý termín se nelze zapsat.
+              term_is_full: Termín je již plně obsazen (byl dosažen maximální počet přihlášených).
+              already_registered_for_subject: Na tento předmět již máte zapsaný jiný platný budoucí termín.

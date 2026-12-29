@@ -1,0 +1,102 @@
+<% page_title = current_user.admin? ? t(".admin_title") : t(".teacher_title") %>
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <h1 class="text-2xl font-bold text-slate-900"><%= page_title %></h1>
+  <% if can?(:create, Subject) %>
+    <%= link_to t(".new_button"), new_subject_path, class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500" %>
+  <% end %>
+</div>
+
+<!-- Ransack Filter (attributes + associated teachers) -->
+<div class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+  <%= search_form_for @q, url: subjects_path, method: :get, html: { class: "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 items-end" } do |f| %>
+    <div>
+      <%= f.label :code_cont, t(".filter_code"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.search_field :code_cont, placeholder: "např. ROR", class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div>
+      <%= f.label :name_cont, t(".filter_name"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.search_field :name_cont, placeholder: "název předmětu...", class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div>
+      <%= f.label :completion_type_eq, t(".filter_completion"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.select :completion_type_eq, Subject::COMPLETION_TYPES, { include_blank: "Všechny typy" }, class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div>
+      <%= f.label :teachers_last_name_cont, t(".filter_teacher"), class: "block text-xs font-medium text-slate-700" %>
+      <%= f.search_field :teachers_last_name_cont, placeholder: "příjmení pedagoga...", class: "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm" %>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <%= f.submit t("actions.filter"), class: "rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-500 cursor-pointer" %>
+      <%= link_to t("actions.reset"), subjects_path, class: "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    </div>
+  <% end %>
+</div>
+
+<% if @subjects.any? %>
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+          <tr>
+            <th class="px-4 py-3"><%= sort_link(@q, :code, Subject.human_attribute_name(:code)) %></th>
+            <th class="px-4 py-3"><%= sort_link(@q, :name, Subject.human_attribute_name(:name)) %></th>
+            <th class="px-4 py-3"><%= sort_link(@q, :credits, Subject.human_attribute_name(:credits)) %></th>
+            <th class="px-4 py-3">Rozsah (P/C)</th>
+            <th class="px-4 py-3"><%= sort_link(@q, :completion_type, Subject.human_attribute_name(:completion_type)) %></th>
+            <th class="px-4 py-3">Vyučující</th>
+            <th class="px-4 py-3">Termínů</th>
+            <th class="px-4 py-3 text-right">Akce</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% @subjects.each do |subject| %>
+            <tr class="hover:bg-slate-50">
+              <td class="whitespace-nowrap px-4 py-3 font-mono font-semibold text-indigo-700">
+                <%= link_to subject.code, subject, class: "hover:underline" %>
+              </td>
+              <td class="px-4 py-3 font-medium text-slate-900">
+                <%= link_to subject.name, subject, class: "hover:text-indigo-600" %>
+                <% if subject.syllabus.attached? %>
+                  <span class="ml-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-700">Sylabus</span>
+                <% end %>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-700"><%= subject.credits %></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-700"><%= subject.lecture_hours %> / <%= subject.seminar_hours %></td>
+              <td class="whitespace-nowrap px-4 py-3">
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700"><%= subject.completion_type %></span>
+              </td>
+              <td class="px-4 py-3 text-slate-600">
+                <%= subject.teachers.map(&:full_name_with_titles).join(", ").presence || "–" %>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-700"><%= subject.exam_terms.length %></td>
+              <td class="whitespace-nowrap px-4 py-3 text-right">
+                <div class="inline-flex items-center gap-3">
+                  <%= link_to t("actions.show"), subject, class: "font-medium text-indigo-600 hover:underline" %>
+                  <% if can?(:update, subject) %>
+                    <%= link_to t("actions.edit"), edit_subject_path(subject), class: "font-medium text-slate-600 hover:text-slate-900" %>
+                  <% end %>
+                  <% if can?(:destroy, subject) %>
+                    <%= button_to t("actions.delete"), subject, method: :delete, form: { data: { turbo_confirm: t("actions.confirm_delete") } }, class: "font-medium text-red-600 hover:text-red-800 cursor-pointer" %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-6 flex justify-center">
+    <%= paginate @subjects %>
+  </div>
+<% else %>
+  <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+    <%= t(".empty") %>
+  </div>
+<% end %>
