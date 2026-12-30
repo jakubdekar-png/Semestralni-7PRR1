@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: :model do
+RSpec.describe "Modely, asociace, validace, callbacky a scopy", type: :model do
   let(:room) { Room.create!(code: "a105", description: "Testovací učebna", capacity: 10, building: "A") }
   let(:teacher_user) { User.create!(email: "t1@osu.cz", password: "password123", role: :teacher) }
   let(:teacher) { Teacher.create!(user: teacher_user, teacher_code: "p101", first_name: "Jan", last_name: "Novák") }
@@ -32,27 +32,27 @@ RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: 
     StudentSubject.create!(student: student, subject: subject_rec)
   end
 
-  it "normalizes codes via before_validation callbacks" do
+  it "normalizuje kódy pomocí callbacků before_validation" do
     expect(room.code).to eq("A105")
     expect(teacher.teacher_code).to eq("P101")
     expect(student.student_code).to eq("S101")
     expect(subject_rec.code).to eq("TST1")
   end
 
-  it "validates format with custom translated error message on Room" do
+  it "ověřuje formát kódu místnosti s vlastní přeloženou chybovou hláškou" do
     invalid_room = Room.new(code: "bad!", description: "Učebna", capacity: 10)
     expect(invalid_room).not_to be_valid
     expect(invalid_room.errors[:code].first).to include("1–2 velká písmena")
   end
 
-  it "validates acceptance of gdpr_consent on Student creation" do
+  it "vyžaduje souhlas se zpracováním údajů (acceptance) při vytvoření studenta" do
     u = User.create!(email: "s2@osu.cz", password: "password123", role: :student)
     s = Student.new(user: u, student_code: "S102", first_name: "Eva", last_name: "Nová", study_year: 1, gdpr_consent: false)
     expect(s).not_to be_valid
     expect(s.errors[:gdpr_consent]).not_to be_empty
   end
 
-  it "rejects ExamTerm scheduled in the past" do
+  it "odmítne vypsání termínu v minulosti" do
     term = ExamTerm.new(
       subject: subject_rec,
       teacher: teacher,
@@ -64,7 +64,7 @@ RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: 
     expect(term.errors[:starts_at].first).to include("budoucnosti")
   end
 
-  it "rejects ExamTerm where registration_deadline is after starts_at (comparison validation)" do
+  it "odmítne termín s uzávěrkou přihlašování po datu konání (validace comparison)" do
     start_time = 5.days.from_now
     term = ExamTerm.new(
       subject: subject_rec,
@@ -78,7 +78,7 @@ RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: 
     expect(term.errors[:registration_deadline]).not_to be_empty
   end
 
-  it "rejects ExamTerm when max_students exceeds room capacity" do
+  it "odmítne termín, pokud max_students překračuje kapacitu místnosti" do
     term = ExamTerm.new(
       subject: subject_rec,
       teacher: teacher,
@@ -90,7 +90,7 @@ RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: 
     expect(term.errors[:max_students].first).to include("kapacitu")
   end
 
-  it "rejects ExamTerm when teacher does not teach the subject" do
+  it "odmítne termín, pokud pedagog zvolený předmět nevyučuje" do
     other_subject = Subject.create!(
       code: "OTH1",
       name: "Cizí předmět",
@@ -111,7 +111,7 @@ RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: 
     expect(term.errors[:subject]).not_to be_empty
   end
 
-  it "sets default registration_deadline via callback and supports ActionText & Active Storage" do
+  it "nastaví výchozí uzávěrku přihlašování callbackem a podporuje ActionText a Active Storage" do
     term = ExamTerm.create!(
       subject: subject_rec,
       teacher: teacher,
@@ -127,7 +127,7 @@ RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: 
     expect(term.materials).to be_attached
   end
 
-  describe "TermRegistration business rules" do
+  describe "Pravidla zápisu studenta na termín (TermRegistration)" do
     let(:term1) do
       ExamTerm.create!(subject: subject_rec, teacher: teacher, room: room, starts_at: 5.days.from_now, max_students: 1)
     end
@@ -135,21 +135,21 @@ RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: 
       ExamTerm.create!(subject: subject_rec, teacher: teacher, room: room, starts_at: 8.days.from_now, max_students: 5)
     end
 
-    it "prevents duplicate registration, multiple active terms for same subject, and exceeding capacity" do
+    it "brání duplicitnímu zápisu, zápisu na více platných termínů téhož předmětu i překročení kapacity" do
       reg = TermRegistration.create!(exam_term: term1, student: student)
       expect(reg.registered_at).to be_present
 
-      # 1. Duplicate registration on same term
+      # 1. Duplicitní zápis na stejný termín
       dup = TermRegistration.new(exam_term: term1, student: student)
       expect(dup).not_to be_valid
       expect(dup.errors[:student_id]).not_to be_empty
 
-      # 2. Second active future term for the same subject
+      # 2. Zápis na druhý platný budoucí termín stejného předmětu
       second_term_reg = TermRegistration.new(exam_term: term2, student: student)
       expect(second_term_reg).not_to be_valid
       expect(second_term_reg.errors[:base].join).to include("jiný platný budoucí termín")
 
-      # 3. Capacity exceeded (max_students = 1)
+      # 3. Překročení maximální kapacity termínu (max_students = 1)
       u2 = User.create!(email: "s2@osu.cz", password: "password123", role: :student)
       student2 = Student.create!(user: u2, student_code: "S102", first_name: "Tereza", last_name: "Malá", study_year: 2, gdpr_consent: true)
       StudentSubject.create!(student: student2, subject: subject_rec)
@@ -159,7 +159,7 @@ RSpec.describe "Models, Associations, Validations, Callbacks and Scopes", type: 
       expect(over_cap.errors[:base].join).to include("plně obsazen")
     end
 
-    it "enqueues RegistrationMailer.registered and RegistrationMailer.graded via deliver_later" do
+    it "zařadí e-maily RegistrationMailer.registered a RegistrationMailer.graded přes deliver_later" do
       grade_zk = Grade.create!(label: "Výborně", grade_type: "Zk", passing: true, sort_order: 1)
 
       expect {

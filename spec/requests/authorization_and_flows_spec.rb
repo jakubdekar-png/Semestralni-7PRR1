@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :request do
+RSpec.describe "Autorizace, CRUD, Ransack, stránkování a dashboard", type: :request do
   before(:all) do
     Rails.application.load_seed
   end
@@ -23,8 +23,8 @@ RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :
   let(:other_teacher_user) { User.find_by!(email: "pedagog2@osu.cz") }
   let(:student_user) { User.find_by!(email: "student1@osu.cz") }
 
-  describe "Unauthenticated access" do
-    it "redirects guests to login page" do
+  describe "Nepřihlášený uživatel" do
+    it "je přesměrován na přihlašovací stránku" do
       get root_path
       expect(response).to redirect_to(new_user_session_path)
 
@@ -33,10 +33,10 @@ RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :
     end
   end
 
-  describe "Teacher workflows and permissions" do
+  describe "Role pedagog – workflow a oprávnění" do
     before { sign_in teacher_user }
 
-    it "renders dashboard, my subjects, and my terms with Ransack filtering & sorting" do
+    it "zobrazí přehled, moje předměty a moje termíny včetně Ransack filtrů a řazení" do
       get root_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Přehled portálu")
@@ -50,7 +50,7 @@ RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :
       expect(response.body).to include("ROR")
     end
 
-    it "creates a future exam term and rejects a past exam term with validation error" do
+    it "vytvoří budoucí termín a odmítne termín v minulosti s chybou validace" do
       subject_ror = Subject.find_by!(code: "ROR")
       room_a201 = Room.find_by!(code: "A201")
 
@@ -81,14 +81,14 @@ RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :
       expect(response).to redirect_to(exam_term_path(ExamTerm.last))
     end
 
-    it "prevents teacher from accessing admin-only actions with friendly Czech alert (no error page)" do
+    it "zabrání pedagogovi v přístupu na administrátorské akce a zobrazí srozumitelnou českou hlášku" do
       get new_subject_path
       expect(response).to redirect_to(root_path)
       follow_redirect!
       expect(response.body).to include("Nemáte oprávnění")
     end
 
-    it "allows teacher to grade students on a past term via nested attributes and send reminder emails" do
+    it "umožní pedagogovi zadat hodnocení u proběhlého termínu přes nested attributes a odeslat připomínku e-mailem" do
       past_term = teacher_user.teacher.exam_terms.past.first
       reg = past_term.term_registrations.first
       grade_zp = Grade.find_by!(label: "Započteno", grade_type: "Zp")
@@ -109,10 +109,10 @@ RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :
     end
   end
 
-  describe "Student workflows and permissions" do
+  describe "Role student – workflow a oprávnění" do
     before { sign_in student_user }
 
-    it "renders dashboard, my subjects, listed terms, and my registrations" do
+    it "zobrazí přehled, moje předměty, vypsané termíny a moje zápisy" do
       get root_path
       expect(response).to have_http_status(:ok)
 
@@ -128,14 +128,14 @@ RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :
       expect(response).to have_http_status(:ok)
     end
 
-    it "prevents student from creating exam terms with friendly AccessDenied message" do
+    it "zabrání studentovi vypisovat termíny a zobrazí srozumitelnou hlášku bez oprávnění" do
       get new_exam_term_path
       expect(response).to redirect_to(root_path)
       follow_redirect!
       expect(response.body).to include("Nemáte oprávnění")
     end
 
-    it "allows student to register and unregister on an available future term and blocks full terms" do
+    it "umožní studentovi zapsat se i odhlásit z volného budoucího termínu a blokuje plně obsazený termín" do
       ror_term = ExamTerm.upcoming.joins(:subject).find_by!(subjects: { code: "ROR" })
       expect {
         post exam_term_term_registrations_path(ror_term)
@@ -148,7 +148,7 @@ RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :
         delete term_registration_path(reg)
       }.to change(TermRegistration, :count).by(-1)
 
-      # Full term DB1 (max_students: 2, already 2 students registered)
+      # Plně obsazený termín DB1 (max_students: 2, již přihlášeni 2 studenti)
       full_term = ExamTerm.upcoming.find_by!(note: "Předtermín DB1 (omezená kapacita)")
       expect {
         post exam_term_term_registrations_path(full_term)
@@ -156,10 +156,10 @@ RSpec.describe "Authorization, CRUD, Ransack, Pagination and Dashboard", type: :
     end
   end
 
-  describe "Admin workflows and pagination" do
+  describe "Role administrátor – stránkování a správa číselníků" do
     before { sign_in admin_user }
 
-    it "supports pagination on ExamTerms and Subjects and CRUD on Rooms" do
+    it "podporuje Kaminari stránkování u termínů i předmětů a CRUD nad místnostmi" do
       get exam_terms_path, params: { page: 2 }
       expect(response).to have_http_status(:ok)
 
