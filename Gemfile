@@ -40,6 +40,7 @@ group :development do
   gem "awesome_print"
   gem "bullet"
   gem "letter_opener_web"
+  gem "rails_db"
   gem "annotaterb"
   gem "rails-erd"
   gem "ruby-graphviz", require: false
