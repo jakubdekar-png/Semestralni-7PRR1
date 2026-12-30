@@ -6,27 +6,6 @@ Webová aplikace v **Ruby on Rails 8.1** (postavená na startovní šabloně `os
 
 ![ERD diagram databáze](erd.png)
 
-## Úpravy oproti referenčnímu SQL schématu (zdůvodnění)
-
-Referenční databázové schéma z přiloženého SQL dumpu bylo převedeno do konvencí Ruby on Rails / ActiveRecord (SQLite3 v šabloně `osu-rails-starter`) a rozšířeno tak, aby plnilo všech 17 bodů zadání:
-
-| Původní SQL tabulka | Rails tabulka / model | Provedené úpravy a zdůvodnění |
-|---|---|---|
-| *(nová)* | `users` (`User`) | Sjednocení přihlašování přes **Devise** (`email`, `encrypted_password`, `role`: `student` / `teacher` / `admin`) místo oddělených sloupců `heslo` v `pedagogove` a `studenti`; umožňuje bezpečné hashování (bcrypt), jednu přihlašovací obrazovku a asociace `has_one :teacher` / `has_one :student` (bod 2c, 10, 11). |
-| `mistnosti` | `rooms` (`Room`) | Surrogátní PK `id` + unikátní index na `code` (`zkratka_mistnosti`, max 5 znaků); přidán volitelný sloupec `building` a `timestamps`. |
-| `pedagogove` | `teachers` (`Teacher`) | Napojeno 1:1 na `users` (`user_id` unique FK), unikátní `teacher_code` (`kod_pedagoga`), `first_name`, `last_name`, `title_before`, `title_after`, volitelně `department`. Sloupec `heslo` nahrazen Devise účtem v `users`. |
-| `studenti` | `students` (`Student`) | Napojeno 1:1 na `users` (`user_id` unique FK), unikátní `student_code` (`kod_studenta`), `first_name`, `last_name`; přidány `study_program`, `study_year` a `gdpr_consent` (pro validaci `acceptance` – bod 3d). |
-| `predmety` | `subjects` (`Subject`) | Surrogátní PK `id` + unikátní `code` (`zkratka_predmetu`). MySQL datový typ `SET('Zp','Zk')` nahrazen řetězcem `completion_type` s validací `inclusion` (`"Zp"`, `"Zk"`, `"Zp,Zk"`), protože SQLite typ `SET` nepodporuje. Přidána příloha `syllabus` přes **Active Storage** (bod 8). |
-| `vysledky` | `grades` (`Grade`) | Sloupce `label` (`popis`), `grade_type` (`typ`: `"Zp"` / `"Zk"`), přidán boolean `passing` (pro statistiky úspěšnosti na dashboardu – bod 17) a `sort_order`. |
-| `pedagogove_predmety` | `teacher_subjects` (`TeacherSubject`) | Spojovací tabulka pro M:N (`has_many :through`) s PK `id` a unikátním složeným indexem `[teacher_id, subject_id]` (oproti původní `varchar(5)` zkrácené délce FK v SQL dumpu opraveno přes `subject_id`). |
-| `studenti_predmety` | `student_subjects` (`StudentSubject`) | Spojovací tabulka pro M:N (`has_many :through`) s PK `id` a unikátním složeným indexem `[student_id, subject_id]`. |
-| `vypsane_terminy` | `exam_terms` (`ExamTerm`) | FK na `room`, `teacher`, `subject`, `starts_at` (`datum_cas`), `max_students` (`max_pocet_prihlasenych`), `note` (`poznamka`). Přidáno: `registration_deadline` (pro validaci `comparison < starts_at` a `before_validation` callback – body 3c, 6), **ActionText** `instructions` (bod 7) a **Active Storage** `materials` (bod 8). |
-| `zapsane_terminy` | `term_registrations` (`TermRegistration`) | Spojovací tabulka pro M:N mezi `exam_terms` a `students` s volitelným FK `grade_id` (`id_vysledku`), unikátním indexem `[exam_term_id, student_id]`, `note` (poznámka vyučujícího k hodnocení) a `registered_at` (nastavováno přes `before_create` callback – bod 6). Přidána také chybějící cizí vazba `FOREIGN KEY (grade_id) REFERENCES grades(id)`. |
-
-Hlavní důvody konverze ze složených/textových primárních klíčů na konvenční `id` + `UNIQUE` indexy:
-1. V původním SQL měla tabulka `predmety` sloupec `zkratka_predmetu varchar(10)`, ale spojovací tabulky `pedagogove_predmety` a `studenti_predmety` měly jen `varchar(5)` — použití celočíselných `*_id` FK tento rozpor čistě odstraňuje.
-2. ActiveRecord, `accepts_nested_attributes_for`, CanCanCan, Ransack i URL routy (`/subjects/:id`, `/exam_terms/:id`) fungují se standardním `id` bez nutnosti složených PK hacků, přičemž unikátnost přirozených klíčů (`code`, `teacher_code`, `student_code`, `[exam_term_id, student_id]`) je nadále vynucena na úrovni databáze i modelových validací.
-
 ---
 
 ## Spuštění aplikace
