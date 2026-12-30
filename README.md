@@ -10,7 +10,37 @@ Webová aplikace v **Ruby on Rails 8.1** (postavená na startovní šabloně `os
 
 ## Spuštění aplikace
 
-### Pomocí lokálního Ruby / Rails
+### 1. Pomocí kurzovního Docker image (`osu-rails-starter`)
+
+1. Stažení kurzovního image (pokud ještě není v Dockeru stažený):
+   ```bash
+   docker pull registry.gitlab.railsformers.com/osu/osu-rails-starter:2026.2
+   ```
+
+2. Doinstalování přidaného vývojového gemu (`rails_db` do `.gems/`), příprava databáze (migrace + seedy) a spuštění serveru ze složky projektu:
+
+   **Linux / macOS / WSL:**
+   ```bash
+   ./run.sh bundle install
+   ./run.sh bin/rails db:prepare
+   ./run.sh
+   ```
+
+   **Windows (PowerShell / cmd):**
+   ```powershell
+   .\win_rails.bat bundle install
+   .\win_rails.bat bin/rails db:prepare
+   .\win_rails.bat
+   ```
+
+   **Windows (Git Bash):**
+   ```bash
+   winpty bash ./win_bash_rails.sh bundle install
+   winpty bash ./win_bash_rails.sh bin/rails db:prepare
+   winpty bash ./win_bash_rails.sh
+   ```
+
+### 2. Pomocí lokálního Ruby / Rails
 ```bash
 bundle install
 bundle exec rails db:prepare
@@ -18,21 +48,20 @@ bundle exec rails tailwindcss:build
 bundle exec rails server
 ```
 
-### Pomocí kurzovního Docker image (`osu-rails-starter`)
+### Dostupné adresy (ve vývojovém prostředí)
+- **Aplikace:** http://localhost:3000
+- **Odeslané e-maily (`letter_opener_web`):** http://localhost:3000/letter_opener
+- **Prohlížeč databáze (`rails_db`):** http://localhost:3000/rails/db
+
+### Spuštění testů (RSpec)
 ```bash
-# Windows (cmd / PowerShell)
-win_rails.bat bin/rails db:prepare
-win_rails.bat
+# Docker (Linux / macOS / WSL)
+./run.sh bundle exec rspec
 
-# Linux / macOS / WSL
-./run.sh bin/rails db:prepare
-./run.sh
-```
+# Docker (Windows)
+.\win_rails.bat bundle exec rspec
 
-Aplikace běží na `http://localhost:3000`. Odeslané e-maily lze ve vývojovém prostředí zobrazit na `http://localhost:3000/letter_opener`.
-
-### Spuštění testů
-```bash
+# Lokálně
 bundle exec rspec
 ```
 
