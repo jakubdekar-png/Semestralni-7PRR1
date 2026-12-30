@@ -1,163 +1,160 @@
-<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+<% content_for(:title, t(".title")) %>
+
+<div class="page-header">
   <div>
-    <h1 class="text-2xl font-bold text-slate-900"><%= t(".title") %></h1>
-    <p class="mt-1 text-sm text-slate-500"><%= t(".welcome", name: current_user.display_name) %> (<%= current_user.role_label %>)</p>
+    <h1><%= t(".title") %></h1>
+    <p class="page-subtitle"><%= t(".welcome", name: current_user.display_name) %> (<%= current_user.role_label %>)</p>
   </div>
 
-  <div class="flex items-center gap-3">
+  <div class="actions-group">
     <% if can?(:create, ExamTerm) %>
-      <%= link_to t("exam_terms.index.new_button"), new_exam_term_path, class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500" %>
+      <%= link_to "+ #{t('exam_terms.index.new_button')}", new_exam_term_path, class: "btn btn-primary" %>
     <% end %>
     <% if can?(:read, ExamTerm) %>
-      <%= link_to (current_user.student? ? t("shared.navbar.listed_terms") : t("shared.navbar.my_terms")), exam_terms_path, class: "rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+      <%= link_to (current_user.student? ? t("shared.navbar.listed_terms") : t("shared.navbar.my_terms")), exam_terms_path, class: "btn btn-secondary" %>
     <% end %>
   </div>
 </div>
 
-<!-- KPI Cards -->
-<div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <p class="text-sm font-medium text-slate-500"><%= t(".kpi.subjects") %></p>
-    <p class="mt-2 text-3xl font-bold text-slate-900"><%= @subjects_count %></p>
-    <p class="mt-1 text-xs text-slate-500"><%= t(".kpi.credits_subtitle", credits: @total_credits) %></p>
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <p class="kpi-label"><%= t(".kpi.subjects") %></p>
+    <p class="kpi-value"><%= @subjects_count %></p>
+    <p class="kpi-sub"><%= t(".kpi.credits_subtitle", credits: @total_credits) %></p>
   </div>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <p class="text-sm font-medium text-slate-500"><%= t(".kpi.upcoming_terms") %></p>
-    <p class="mt-2 text-3xl font-bold text-indigo-600"><%= @upcoming_terms_count %></p>
-    <p class="mt-1 text-xs text-slate-500"><%= t(".kpi.past_terms_subtitle", count: @past_terms_count) %></p>
+  <div class="kpi-card">
+    <p class="kpi-label"><%= t(".kpi.upcoming_terms") %></p>
+    <p class="kpi-value primary"><%= @upcoming_terms_count %></p>
+    <p class="kpi-sub"><%= t(".kpi.past_terms_subtitle", count: @past_terms_count) %></p>
   </div>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <p class="text-sm font-medium text-slate-500"><%= t(".kpi.capacity") %></p>
-    <p class="mt-2 text-3xl font-bold text-emerald-600"><%= @upcoming_capacity_sum %></p>
-    <p class="mt-1 text-xs text-slate-500"><%= t(".kpi.capacity_subtitle") %></p>
+  <div class="kpi-card">
+    <p class="kpi-label"><%= t(".kpi.capacity") %></p>
+    <p class="kpi-value success"><%= @upcoming_capacity_sum %></p>
+    <p class="kpi-sub"><%= t(".kpi.capacity_subtitle") %></p>
   </div>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <p class="text-sm font-medium text-slate-500"><%= t(".kpi.registrations") %></p>
-    <p class="mt-2 text-3xl font-bold text-slate-900"><%= @registrations_count %></p>
-    <p class="mt-1 text-xs text-slate-500"><%= t(".kpi.graded_subtitle", passing: @passing_grades_count, graded: @graded_count) %></p>
+  <div class="kpi-card">
+    <p class="kpi-label"><%= t(".kpi.registrations") %></p>
+    <p class="kpi-value"><%= @registrations_count %></p>
+    <p class="kpi-sub"><%= t(".kpi.graded_subtitle", passing: @passing_grades_count, graded: @graded_count) %></p>
   </div>
 </div>
 
-<!-- ActiveRecord Group / Joins / Sum / Count Breakdowns -->
-<div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".terms_by_subject") %></h2>
+<div class="dashboard-grid-3">
+  <section class="card">
+    <h2><%= t(".terms_by_subject") %></h2>
     <% if @terms_by_subject.any? %>
-      <ul class="divide-y divide-slate-100 text-sm">
+      <ul class="stat-list">
         <% @terms_by_subject.each do |(code, name), count| %>
-          <li class="flex items-center justify-between py-2">
+          <li>
             <div>
-              <span class="font-semibold text-indigo-700"><%= code %></span>
-              <span class="ml-1 text-slate-600"><%= name %></span>
+              <span class="subject-code"><%= code %></span>
+              <span style="margin-left: 6px;"><%= name %></span>
             </div>
-            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-700"><%= count %></span>
+            <span class="badge badge-info"><%= count %></span>
           </li>
         <% end %>
       </ul>
     <% else %>
-      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+      <div class="empty-state"><%= t(".no_data") %></div>
     <% end %>
-  </div>
+  </section>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".capacity_by_room") %></h2>
+  <section class="card">
+    <h2><%= t(".capacity_by_room") %></h2>
     <% if @capacity_by_room.any? %>
-      <ul class="divide-y divide-slate-100 text-sm">
+      <ul class="stat-list">
         <% @capacity_by_room.each do |room_code, total_spots| %>
-          <li class="flex items-center justify-between py-2">
-            <span class="font-medium text-slate-800"><%= room_code %></span>
-            <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700"><%= total_spots %> míst</span>
+          <li>
+            <strong><%= room_code %></strong>
+            <span class="badge badge-success"><%= total_spots %> míst</span>
           </li>
         <% end %>
       </ul>
     <% else %>
-      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+      <div class="empty-state"><%= t(".no_data") %></div>
     <% end %>
-  </div>
+  </section>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".grades_breakdown") %></h2>
+  <section class="card">
+    <h2><%= t(".grades_breakdown") %></h2>
     <% if @grades_breakdown.any? %>
-      <ul class="divide-y divide-slate-100 text-sm">
+      <ul class="stat-list">
         <% @grades_breakdown.each do |(label, passing), count| %>
-          <li class="flex items-center justify-between py-2">
-            <span class="font-medium <%= passing ? 'text-emerald-700' : 'text-red-700' %>"><%= label %></span>
-            <span class="rounded-full <%= passing ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' %> px-2.5 py-0.5 font-semibold"><%= count %></span>
+          <li>
+            <span><%= label %></span>
+            <span class="badge <%= passing ? 'badge-success' : 'badge-danger' %>"><%= count %></span>
           </li>
         <% end %>
       </ul>
     <% else %>
-      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+      <div class="empty-state"><%= t(".no_data") %></div>
     <% end %>
-  </div>
+  </section>
 </div>
 
-<!-- Upcoming Terms & Recent Registrations -->
-<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-base font-semibold text-slate-900"><%= t(".upcoming_list") %></h2>
-      <%= link_to t("actions.show"), exam_terms_path(timeframe: "upcoming"), class: "text-xs font-medium text-indigo-600 hover:underline" %>
+<div class="dashboard-grid-2">
+  <section class="card">
+    <div class="subject-header" style="margin-bottom: 12px;">
+      <h2 style="margin: 0;"><%= t(".upcoming_list") %></h2>
+      <%= link_to t("actions.show"), exam_terms_path(timeframe: "upcoming"), class: "btn btn-secondary btn-sm" %>
     </div>
 
     <% if @upcoming_terms.any? %>
-      <div class="divide-y divide-slate-100">
+      <ul class="stat-list">
         <% @upcoming_terms.each do |term| %>
-          <div class="flex items-center justify-between gap-3 py-3 text-sm">
+          <li>
             <div>
-              <%= link_to term, class: "font-semibold text-slate-900 hover:text-indigo-600" do %>
-                <%= term.subject.code %> – <%= term.subject.name %>
+              <%= link_to term do %>
+                <span class="subject-code"><%= term.subject.code %></span>
+                <strong style="margin-left: 6px; color: var(--text);"><%= term.subject.name %></strong>
               <% end %>
-              <p class="text-xs text-slate-500">
-                <%= l(term.starts_at, format: :short) %> • <%= term.room.code %> • <%= term.teacher.full_name_with_titles %>
-              </p>
+              <div class="form-hint">
+                <%= l(term.starts_at, format: :short) %> &bull; <%= term.room.code %> &bull; <%= term.teacher.full_name_with_titles %>
+              </div>
             </div>
-            <span class="shrink-0 rounded-full <%= term.full? ? 'bg-red-100 text-red-700' : 'bg-indigo-50 text-indigo-700' %> px-2.5 py-0.5 text-xs font-semibold">
+            <span class="badge <%= term.full? ? 'badge-danger' : 'badge-success' %>">
               <%= term.registrations_count %> / <%= term.max_students %>
             </span>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
-      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+      <div class="empty-state"><%= t(".no_data") %></div>
     <% end %>
-  </div>
+  </section>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-    <div class="mb-4 flex items-center justify-between">
-      <h2 class="text-base font-semibold text-slate-900"><%= t(".recent_registrations") %></h2>
-      <%= link_to t("actions.show"), term_registrations_path, class: "text-xs font-medium text-indigo-600 hover:underline" %>
+  <section class="card">
+    <div class="subject-header" style="margin-bottom: 12px;">
+      <h2 style="margin: 0;"><%= t(".recent_registrations") %></h2>
+      <%= link_to t("actions.show"), term_registrations_path, class: "btn btn-secondary btn-sm" %>
     </div>
 
     <% if @recent_registrations.any? %>
-      <div class="divide-y divide-slate-100">
+      <ul class="stat-list">
         <% @recent_registrations.each do |reg| %>
-          <div class="flex items-center justify-between gap-3 py-3 text-sm">
+          <li>
             <div>
-              <p class="font-medium text-slate-900">
-                <%= reg.exam_term.subject.code %> – <%= reg.student.full_name %>
-              </p>
-              <p class="text-xs text-slate-500">
-                <%= l(reg.exam_term.starts_at, format: :short) %> • <%= reg.exam_term.room.code %>
-              </p>
+              <span class="subject-code"><%= reg.exam_term.subject.code %></span>
+              <strong style="margin-left: 6px;"><%= reg.student.full_name %></strong>
+              <div class="form-hint">
+                <%= l(reg.exam_term.starts_at, format: :short) %> &bull; <%= reg.exam_term.room.code %>
+              </div>
             </div>
             <% if reg.grade.present? %>
-              <span class="shrink-0 rounded-full <%= reg.grade.passing? ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800' %> px-2.5 py-0.5 text-xs font-semibold">
+              <span class="badge <%= reg.grade.passing? ? 'badge-success' : 'badge-danger' %>">
                 <%= reg.grade.label %>
               </span>
             <% else %>
-              <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                <%= t("term_registrations.index.ungraded") %>
-              </span>
+              <span class="badge badge-muted"><%= t("term_registrations.index.ungraded") %></span>
             <% end %>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
-      <p class="text-sm text-slate-500"><%= t(".no_data") %></p>
+      <div class="empty-state"><%= t(".no_data") %></div>
     <% end %>
-  </div>
+  </section>
 </div>

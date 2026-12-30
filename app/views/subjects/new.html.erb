@@ -1,4 +1,11 @@
-<div class="mb-6">
-  <h1 class="text-2xl font-bold text-slate-900"><%= t(".title") %></h1>
+<% content_for(:title, t(".title")) %>
+
+<div class="page-header">
+  <div>
+    <h1><%= t(".title") %></h1>
+    <p class="page-subtitle">Přidání nového předmětu do číselníku</p>
+  </div>
+  <%= link_to "← Zpět na předměty", subjects_path, class: "btn btn-secondary" %>
 </div>
+
 <%= render "form" %>

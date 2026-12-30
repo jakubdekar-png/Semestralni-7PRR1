@@ -1,33 +1,47 @@
-<div class="mx-auto max-w-md">
-  <div class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-    <div class="mb-6 text-center">
-      <div class="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">OT</div>
-      <h1 class="text-2xl font-bold text-slate-900"><%= t("devise.sessions.new.title") %></h1>
-      <p class="mt-1 text-sm text-slate-500"><%= t("devise.sessions.new.subtitle") %></p>
-    </div>
+<% content_for(:title, "Přihlášení do systému") %>
+
+<div class="login-wrapper">
+  <div class="card">
+    <h1 style="margin: 0 0 6px; font-size: 1.5rem; font-weight: 700;">Přihlášení do systému</h1>
+    <p class="page-subtitle" style="margin-bottom: 20px;">
+      Pro práci se systémem zápočtových a zkouškových termínů se přihlaste svým univerzitním e-mailem a heslem.
+    </p>
 
     <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
       <%= f.input :email,
                   required: true,
                   autofocus: true,
-                  input_html: { autocomplete: "email", placeholder: "pedagog1@osu.cz" } %>
+                  input_html: { autocomplete: "email", placeholder: "pedagog1@osu.cz", class: "form-control" } %>
       <%= f.input :password,
                   required: true,
-                  input_html: { autocomplete: "current-password" } %>
+                  input_html: { autocomplete: "current-password", class: "form-control" } %>
       <%= f.input :remember_me, as: :boolean if devise_mapping.rememberable? %>
 
-      <div class="mt-6">
-        <%= f.button :submit, t("devise.sessions.new.sign_in"), class: "w-full rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>
+      <div style="margin-top: 16px;">
+        <%= f.button :submit, t("devise.sessions.new.sign_in"), class: "btn btn-primary", style: "width: 100%;" %>
       </div>
     <% end %>
 
-    <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-      <p class="mb-2 font-semibold text-slate-800">Ukázkové účty (heslo pro všechny: <code class="rounded bg-white px-1 py-0.5 font-mono text-indigo-700">heslo123</code>)</p>
-      <ul class="space-y-1">
-        <li><span class="font-medium text-slate-700">Pedagog:</span> <code>pedagog1@osu.cz</code> (až <code>pedagog5@osu.cz</code>)</li>
-        <li><span class="font-medium text-slate-700">Student:</span> <code>student1@osu.cz</code> (až <code>student6@osu.cz</code>)</li>
-        <li><span class="font-medium text-slate-700">Administrátor:</span> <code>admin@osu.cz</code></li>
-      </ul>
+    <div class="demo-box">
+      <h3>Ukázkové účty (heslo pro všechny: <code>heslo123</code>)</h3>
+      <div class="demo-columns">
+        <div>
+          <strong>Pedagogové</strong>
+          <ul>
+            <li><code>pedagog1@osu.cz</code> (P001)</li>
+            <li><code>pedagog2@osu.cz</code> (P002)</li>
+            <li><code>pedagog3@osu.cz</code> – <code>pedagog5@osu.cz</code></li>
+          </ul>
+        </div>
+        <div>
+          <strong>Studenti &amp; Admin</strong>
+          <ul>
+            <li><code>student1@osu.cz</code> (S001)</li>
+            <li><code>student2@osu.cz</code> – <code>student6@osu.cz</code></li>
+            <li><code>admin@osu.cz</code> (Administrátor)</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </div>

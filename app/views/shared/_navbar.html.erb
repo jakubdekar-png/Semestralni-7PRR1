@@ -1,33 +1,31 @@
-<nav class="border-b border-slate-200 bg-white shadow-xs">
-  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center gap-8">
-      <%= link_to root_path, class: "flex items-center gap-2 font-bold text-slate-900" do %>
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">OT</span>
-        <span><%= t(".brand") %></span>
-      <% end %>
+<header class="topbar">
+  <div class="topbar-inner">
+    <%= link_to root_path, class: "brand" do %>
+      <span>Studijní portál &ndash; Termíny</span>
+    <% end %>
 
-      <% if user_signed_in? %>
-        <div class="flex items-center gap-5 text-sm font-medium">
+    <% if user_signed_in? %>
+      <nav>
+        <ul class="nav-links">
           <%= render "shared/nav_links" %>
+        </ul>
+      </nav>
+
+      <div class="user-panel">
+        <div class="user-info">
+          <span class="user-name"><%= current_user.display_name %></span>
+          <span class="user-role">
+            <%= current_user.role_label %>
+            <% if current_user.teacher.present? %>
+              (<%= current_user.teacher.teacher_code %>)
+            <% elsif current_user.student.present? %>
+              (<%= current_user.student.student_code %>)
+            <% end %>
+          </span>
         </div>
-      <% end %>
-    </div>
 
-    <div class="flex items-center gap-4 text-sm">
-      <% if user_signed_in? %>
-        <% if Rails.env.development? %>
-          <%= link_to t(".emails"), "/letter_opener", target: "_blank", rel: "noopener", class: "text-slate-500 hover:text-indigo-600" %>
-        <% end %>
-
-        <div class="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1">
-          <span class="font-medium text-slate-800"><%= current_user.display_name %></span>
-          <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700"><%= current_user.role_label %></span>
-        </div>
-
-        <%= button_to t(".sign_out"), destroy_user_session_path, method: :delete, class: "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer" %>
-      <% else %>
-        <%= link_to t(".sign_in"), new_user_session_path, class: "rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-500" %>
-      <% end %>
-    </div>
+        <%= button_to t(".sign_out"), destroy_user_session_path, method: :delete, class: "btn-logout" %>
+      </div>
+    <% end %>
   </div>
-</nav>
+</header>

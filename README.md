@@ -101,24 +101,24 @@ Heslo pro všechny ukázkové účty je **`heslo123`**.
 
 7. **Využití ActionText (`rich_text`) ve view a modelu** — **Řešeno**
    - Model: `app/models/exam_term.rb:40` (`has_rich_text :instructions`).
-   - Formulář: `app/views/exam_terms/_form.html.erb:45` (`f.rich_text_area :instructions`).
-   - Zobrazení: `app/views/exam_terms/show.html.erb:75-82`.
+   - Formulář: `app/views/exam_terms/_form.html.erb:53` (`f.rich_text_area :instructions`).
+   - Zobrazení: `app/views/exam_terms/show.html.erb:72-79`.
 
 8. **Možnost nahrávat soubory pomocí Active Storage** — **Řešeno**
-   - Materiály u termínů: `app/models/exam_term.rb:41` (`has_many_attached :materials`), nahrávání `app/views/exam_terms/_form.html.erb:48-51`, stažení `app/views/exam_terms/show.html.erb:86-97`.
-   - Sylabus u předmětů: `app/models/subject.rb:30` (`has_one_attached :syllabus`), nahrávání `app/views/subjects/_form.html.erb:15`, stažení `app/views/subjects/show.html.erb:42-48`.
+   - Materiály u termínů: `app/models/exam_term.rb:41` (`has_many_attached :materials`), nahrávání `app/views/exam_terms/_form.html.erb:56-59`, stažení `app/views/exam_terms/show.html.erb:84-96`.
+   - Sylabus u předmětů: `app/models/subject.rb:30` (`has_one_attached :syllabus`), nahrávání `app/views/subjects/_form.html.erb:12`, stažení `app/views/subjects/show.html.erb:41-47`.
 
 9. **Využití nested attributes v některém z formulářů** — **Řešeno**
-   - Hromadné hodnocení studentů na termínu: `app/models/exam_term.rb:43` (`accepts_nested_attributes_for :term_registrations`), controller `app/controllers/exam_terms_controller.rb:86-95` a `app/controllers/exam_terms_controller.rb:141-145`, formulář `app/views/exam_terms/show.html.erb:108-153` (`f.simple_fields_for :term_registrations`).
-   - Přiřazení pedagogů k předmětu: `app/models/subject.rb:32` (`accepts_nested_attributes_for :teacher_subjects`), formulář `app/views/subjects/_form.html.erb:19-36`.
+   - Hromadné hodnocení studentů na termínu: `app/models/exam_term.rb:43` (`accepts_nested_attributes_for :term_registrations`), controller `app/controllers/exam_terms_controller.rb:86-95` a `app/controllers/exam_terms_controller.rb:141-145`, formulář `app/views/exam_terms/show.html.erb:114-169` (`f.simple_fields_for :term_registrations`).
+   - Přiřazení pedagogů k předmětu: `app/models/subject.rb:32` (`accepts_nested_attributes_for :teacher_subjects`), formulář `app/views/subjects/_form.html.erb:16-34`.
 
 10. **Přihlašování a odhlašování do aplikace** — **Řešeno**
-    - Devise v `app/models/user.rb:20`, routy `config/routes.rb:2`, vyžadování přihlášení pro celý systém `app/controllers/application_controller.rb:5`, přihlašovací stránka `app/views/devise/sessions/new.html.erb:1`, tlačítko odhlášení (`button_to ... method: :delete`) v `app/views/shared/_navbar.html.erb:28`.
+    - Devise v `app/models/user.rb:20`, routy `config/routes.rb:2`, vyžadování přihlášení pro celý systém `app/controllers/application_controller.rb:5`, přihlašovací stránka `app/views/devise/sessions/new.html.erb:1`, tlačítko odhlášení (`button_to ... method: :delete`) v `app/views/shared/_navbar.html.erb:27`.
 
 11. **Definována práva pro všechny akce (CanCanCan)** — **Řešeno**
     - **11a (alespoň 2 role)**: 3 role (`student`, `teacher`, `admin`) v `app/models/user.rb:22` a `app/models/ability.rb:1-41`.
     - **11b (všechny akce autorizovány)**: globální pojistka `check_authorization unless: :devise_controller?` v `app/controllers/application_controller.rb:6` + `load_and_authorize_resource` / `authorize!` ve všech controllerech.
-    - **11c (nepovolené akce se v UI nezobrazí)**: podmíněné renderování přes `can?(...)` v `app/views/shared/_nav_links.html.erb:3-35`, `app/views/exam_terms/index.html.erb:19,107-125`, `app/views/exam_terms/show.html.erb:21-40,100`, `app/views/subjects/index.html.erb:5,80-85`, `app/views/rooms/index.html.erb:3,56-62`, `app/views/grades/index.html.erb:3,34-39`.
+    - **11c (nepovolené akce se v UI nezobrazí)**: podmíněné renderování přes `can?(...)` v `app/views/shared/_nav_links.html.erb:1-36`, `app/views/exam_terms/index.html.erb:25,144-162`, `app/views/exam_terms/show.html.erb:25-42,101`, `app/views/subjects/index.html.erb:19,109-114`, `app/views/rooms/index.html.erb:8,59-64`, `app/views/grades/index.html.erb:8,39-44`.
     - **11d (srozumitelná hláška při přístupu bez oprávnění)**: `rescue_from CanCan::AccessDenied` v `app/controllers/application_controller.rb:8-10` s překladem `config/locales/cs.yml:11`.
 
 12. **Vlastní e-mail odeslaný na pozadí pomocí `deliver_later`** — **Řešeno**
@@ -134,16 +134,16 @@ Heslo pro všechny ukázkové účty je **`heslo123`**.
     - **14c (u názvů modelů a atributů)**: `config/locales/cs.yml:156-222` (`activerecord.models` a `activerecord.attributes`).
 
 15. **Filtry v UI pomocí Ransack** — **Řešeno**
-    - **15a (filtrování dle atributů tabulky)**: `app/views/exam_terms/index.html.erb:45-53` (`note_cont`, `starts_at_gteq`), `app/views/subjects/index.html.erb:13-25` (`code_cont`, `name_cont`, `completion_type_eq`), `app/views/rooms/index.html.erb:9-23`.
-    - **15b (filtrování dle navázané asociace)**: `app/views/exam_terms/index.html.erb:29-43` (`subject_id_eq`, `room_id_eq`, `teacher_last_name_cont`), `app/views/subjects/index.html.erb:27-30` (`teachers_last_name_cont`).
-    - **15c (řazení / `sort_link`)**: `app/views/exam_terms/index.html.erb:67-71`, `app/views/subjects/index.html.erb:46-50`, `app/views/rooms/index.html.erb:33-36`, `app/views/term_registrations/index.html.erb:12`.
+    - **15a (filtrování dle atributů tabulky)**: `app/views/exam_terms/index.html.erb:70-80` (`note_cont`, `starts_at_gteq`), `app/views/subjects/index.html.erb:32-45` (`code_cont`, `name_cont`, `completion_type_eq`), `app/views/rooms/index.html.erb:14-31`.
+    - **15b (filtrování dle navázané asociace)**: `app/views/exam_terms/index.html.erb:55-68` (`subject_id_eq`, `room_id_eq`, `teacher_last_name_cont`), `app/views/subjects/index.html.erb:47-50` (`teachers_last_name_cont`).
+    - **15c (řazení / `sort_link`)**: `app/views/exam_terms/index.html.erb:95-99`, `app/views/subjects/index.html.erb:60-63`, `app/views/rooms/index.html.erb:40-43`, `app/views/term_registrations/index.html.erb:18`.
 
 16. **Stránkování alespoň na 2 místech v aplikaci (Kaminari)** — **Řešeno** (na 5 místech)
-    - `app/controllers/exam_terms_controller.rb:21` + `app/views/exam_terms/index.html.erb:137`
-    - `app/controllers/subjects_controller.rb:12` + `app/views/subjects/index.html.erb:96`
-    - `app/controllers/rooms_controller.rb:12` + `app/views/rooms/index.html.erb:70`
-    - `app/controllers/grades_controller.rb:8` + `app/views/grades/index.html.erb:48`
-    - `app/controllers/term_registrations_controller.rb:14` + `app/views/term_registrations/index.html.erb:63`
+    - `app/controllers/exam_terms_controller.rb:21` + `app/views/exam_terms/index.html.erb:173`
+    - `app/controllers/subjects_controller.rb:12` + `app/views/subjects/index.html.erb:122`
+    - `app/controllers/rooms_controller.rb:12` + `app/views/rooms/index.html.erb:74`
+    - `app/controllers/grades_controller.rb:8` + `app/views/grades/index.html.erb:54`
+    - `app/controllers/term_registrations_controller.rb:14` + `app/views/term_registrations/index.html.erb:71`
 
 17. **Přehled / statistika (dashboard) nad ActiveRecord dotazy + bez N+1 dotazů** — **Řešeno**
     - **17a (`where`)**: `app/controllers/dashboard_controller.rb:12-16` (`upcoming`, `past`, `where(grades: { passing: true })`).

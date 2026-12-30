@@ -1,31 +1,36 @@
-<div class="mb-6 flex items-center justify-between">
+<% content_for(:title, "#{@room.code} – #{@room.description}") %>
+
+<div class="page-header">
   <div>
-    <%= link_to "← #{t('actions.back')}", rooms_path, class: "text-sm font-medium text-indigo-600 hover:underline" %>
-    <h1 class="mt-1 text-2xl font-bold text-slate-900"><%= @room.code %> – <%= @room.description %></h1>
-    <p class="mt-1 text-sm text-slate-500">Kapacita: <%= @room.capacity %> míst • Budova: <%= @room.building.presence || "–" %></p>
+    <h1><span class="subject-code" style="vertical-align: middle; margin-right: 8px;"><%= @room.code %></span><%= @room.description %></h1>
+    <p class="page-subtitle">Kapacita: <strong><%= @room.capacity %></strong> míst &bull; Budova: <%= @room.building.presence || "—" %></p>
   </div>
-  <div class="flex items-center gap-2">
+  <div class="actions-group">
+    <%= link_to "← #{t('actions.back')}", rooms_path, class: "btn btn-secondary" %>
     <% if can?(:update, @room) %>
-      <%= link_to t("actions.edit"), edit_room_path(@room), class: "rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+      <%= link_to t("actions.edit"), edit_room_path(@room), class: "btn btn-primary" %>
     <% end %>
   </div>
 </div>
 
-<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-  <h2 class="mb-4 text-lg font-semibold text-slate-900">Nadcházející termíny v této místnosti</h2>
+<section class="card">
+  <h2>Nadcházející termíny v této místnosti</h2>
   <% if @upcoming_terms.any? %>
-    <ul class="divide-y divide-slate-100 text-sm">
+    <ul class="stat-list">
       <% @upcoming_terms.each do |term| %>
-        <li class="flex items-center justify-between py-3">
+        <li>
           <div>
-            <%= link_to "#{term.subject.code} – #{term.subject.name}", term, class: "font-semibold text-indigo-700 hover:underline" %>
-            <p class="text-xs text-slate-500"><%= l(term.starts_at, format: :short) %> • <%= term.teacher.full_name_with_titles %></p>
+            <%= link_to term do %>
+              <span class="subject-code"><%= term.subject.code %></span>
+              <strong style="margin-left: 6px; color: var(--text);"><%= term.subject.name %></strong>
+            <% end %>
+            <div class="form-hint"><%= l(term.starts_at, format: :short) %> &bull; <%= term.teacher.full_name_with_titles %></div>
           </div>
-          <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700"><%= term.registrations_count %> / <%= term.max_students %></span>
+          <span class="badge <%= term.full? ? 'badge-danger' : 'badge-success' %>"><%= term.registrations_count %> / <%= term.max_students %></span>
         </li>
       <% end %>
     </ul>
   <% else %>
-    <p class="text-sm text-slate-500">V této místnosti nejsou naplánovány žádné nadcházející termíny.</p>
+    <div class="empty-state">V této místnosti nejsou naplánovány žádné nadcházející termíny.</div>
   <% end %>
-</div>
+</section>

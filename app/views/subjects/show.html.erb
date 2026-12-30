@@ -1,83 +1,87 @@
-<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+<% content_for(:title, "#{@subject.code} – #{@subject.name}") %>
+
+<div class="page-header">
   <div>
-    <%= link_to "← #{t('actions.back')}", subjects_path, class: "text-sm font-medium text-indigo-600 hover:underline" %>
-    <h1 class="mt-1 text-2xl font-bold text-slate-900"><%= @subject.code %> – <%= @subject.name %></h1>
-    <p class="mt-1 text-sm text-slate-500">
-      <%= @subject.credits %> kreditů • Přednášky <%= @subject.lecture_hours %>h / Cvičení <%= @subject.seminar_hours %>h • Ukončení: <strong><%= @subject.completion_type %></strong>
+    <h1><span class="subject-code" style="vertical-align: middle; margin-right: 8px;"><%= @subject.code %></span><%= @subject.name %></h1>
+    <p class="page-subtitle">
+      <strong><%= @subject.credits %></strong> kreditů &bull;
+      Přednášky <%= @subject.lecture_hours %> h / Cvičení <%= @subject.seminar_hours %> h &bull;
+      Ukončení: <strong><%= @subject.completion_type %></strong>
     </p>
   </div>
 
-  <div class="flex items-center gap-2">
+  <div class="actions-group">
+    <%= link_to "← #{t('actions.back')}", subjects_path, class: "btn btn-secondary" %>
     <% if can?(:create, ExamTerm) %>
-      <%= link_to t("exam_terms.index.new_button"), new_exam_term_path, class: "rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-500" %>
+      <%= link_to "+ #{t('exam_terms.index.new_button')}", new_exam_term_path, class: "btn btn-primary" %>
     <% end %>
     <% if can?(:update, @subject) %>
-      <%= link_to t("actions.edit"), edit_subject_path(@subject), class: "rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+      <%= link_to t("actions.edit"), edit_subject_path(@subject), class: "btn btn-primary" %>
     <% end %>
     <% if can?(:destroy, @subject) %>
-      <%= button_to t("actions.delete"), @subject, method: :delete, form: { data: { turbo_confirm: t("actions.confirm_delete") } }, class: "rounded-md bg-red-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-red-500 cursor-pointer" %>
+      <%= button_to t("actions.delete"), @subject, method: :delete, form: { data: { turbo_confirm: t("actions.confirm_delete") } }, class: "btn btn-danger" %>
     <% end %>
   </div>
 </div>
 
-<div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
-    <h2 class="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".annotation") %></h2>
-    <p class="text-sm leading-relaxed text-slate-700"><%= @subject.annotation %></p>
+<div class="detail-grid">
+  <section class="card" style="margin-bottom: 0;">
+    <h2><%= t(".annotation") %></h2>
+    <p style="margin: 0 0 18px; color: var(--text-muted);"><%= @subject.annotation %></p>
 
-    <h2 class="mb-2 mt-6 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".teachers") %></h2>
-    <div class="flex flex-wrap gap-2">
+    <h2><%= t(".teachers") %></h2>
+    <div class="actions-group">
       <% @subject.teachers.each do |teacher| %>
-        <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-          <%= teacher.full_name_with_titles %> (<%= teacher.teacher_code %>)
-        </span>
+        <span class="badge badge-info"><%= teacher.full_name_with_titles %> (<%= teacher.teacher_code %>)</span>
       <% end %>
     </div>
-  </div>
+  </section>
 
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-    <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-700"><%= t(".syllabus") %></h2>
+  <section class="card" style="margin-bottom: 0;">
+    <h2><%= t(".syllabus") %></h2>
     <% if @subject.syllabus.attached? %>
-      <p class="mb-3 truncate text-sm font-medium text-slate-800"><%= @subject.syllabus.filename.to_s %></p>
-      <%= link_to t(".download_syllabus"), rails_blob_path(@subject.syllabus, disposition: "attachment"), class: "inline-flex rounded-md bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100" %>
+      <p style="margin: 0 0 12px; font-weight: 500;"><%= @subject.syllabus.filename.to_s %></p>
+      <%= link_to t(".download_syllabus"), rails_blob_path(@subject.syllabus, disposition: "attachment"), class: "btn btn-primary btn-sm" %>
     <% else %>
-      <p class="text-sm text-slate-500"><%= t(".no_syllabus") %></p>
+      <div class="empty-state"><%= t(".no_syllabus") %></div>
     <% end %>
-  </div>
+  </section>
 </div>
 
-<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-  <h2 class="mb-4 text-lg font-semibold text-slate-900"><%= t(".terms_heading") %></h2>
+<section class="card">
+  <h2><%= t(".terms_heading") %> (<%= @exam_terms.size %>)</h2>
   <% if @exam_terms.any? %>
-    <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-slate-200 text-sm">
-        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
           <tr>
-            <th class="px-4 py-2.5">Datum a čas</th>
-            <th class="px-4 py-2.5">Místnost</th>
-            <th class="px-4 py-2.5">Vyučující</th>
-            <th class="px-4 py-2.5">Obsazenost</th>
-            <th class="px-4 py-2.5">Poznámka</th>
-            <th class="px-4 py-2.5 text-right">Akce</th>
+            <th>Datum a čas</th>
+            <th>Místnost</th>
+            <th>Vyučující</th>
+            <th>Obsazenost</th>
+            <th>Poznámka</th>
+            <th>Akce</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody>
           <% @exam_terms.each do |term| %>
-            <tr class="hover:bg-slate-50">
-              <td class="whitespace-nowrap px-4 py-2.5 font-medium text-slate-900"><%= l(term.starts_at, format: :short) %></td>
-              <td class="whitespace-nowrap px-4 py-2.5 text-slate-700"><%= term.room.code %></td>
-              <td class="whitespace-nowrap px-4 py-2.5 text-slate-700"><%= term.teacher.full_name_with_titles %></td>
-              <td class="whitespace-nowrap px-4 py-2.5 text-slate-700"><%= term.registrations_count %> / <%= term.max_students %></td>
-              <td class="px-4 py-2.5 text-slate-600"><%= term.note.presence || "–" %></td>
-              <td class="whitespace-nowrap px-4 py-2.5 text-right">
-                <%= link_to t("actions.show"), term, class: "font-medium text-indigo-600 hover:underline" %>
+            <tr>
+              <td style="white-space: nowrap;"><strong><%= l(term.starts_at, format: :short) %></strong></td>
+              <td><strong><%= term.room.code %></strong></td>
+              <td><%= term.teacher.full_name_with_titles %></td>
+              <td>
+                <span class="badge <%= term.full? ? 'badge-danger' : 'badge-success' %>">
+                  <%= term.registrations_count %> / <%= term.max_students %>
+                </span>
               </td>
+              <td class="note-text"><%= term.note.presence || "—" %></td>
+              <td><%= link_to t("actions.show"), term, class: "btn btn-secondary btn-sm" %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <p class="text-sm text-slate-500"><%= t(".no_terms") %></p>
+    <div class="empty-state"><%= t(".no_terms") %></div>
   <% end %>
-</div>
+</section>

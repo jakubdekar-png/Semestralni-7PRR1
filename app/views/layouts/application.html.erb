@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
-    <title><%= content_for(:title) || t("app.name") %></title>
+    <meta charset="utf-8">
+    <title><%= content_for(:title) ? "#{content_for(:title)} | " : "" %>Evidence termínů zkoušek a zápočtů</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="<%= t("app.name") %>">
@@ -17,15 +18,20 @@
 
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "actiontext", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "portal", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-slate-50 text-slate-900">
+  <body class="portal-body">
     <%= render "shared/navbar" %>
 
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <main class="container">
       <%= render "shared/flash" %>
       <%= yield %>
     </main>
+
+    <footer class="site-footer">
+      Semestrální projekt &ndash; Systém evidence zápočtových a zkouškových termínů (Ruby on Rails)
+    </footer>
   </body>
 </html>

@@ -1,48 +1,56 @@
-<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+<div class="card form-card">
   <%= simple_form_for @exam_term do |f| %>
     <%= f.error_notification %>
 
-    <div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-      <%= f.association :subject,
-                        collection: @available_subjects,
-                        label_method: :display_label,
-                        prompt: "Vyberte předmět" %>
+    <%= f.association :subject,
+                      collection: @available_subjects,
+                      label_method: :display_label,
+                      prompt: "Vyberte předmět",
+                      input_html: { class: "form-control" } %>
 
-      <%= f.association :room,
-                        collection: @available_rooms,
-                        label_method: :display_label,
-                        prompt: "Vyberte místnost" %>
+    <%= f.association :room,
+                      collection: @available_rooms,
+                      label_method: :display_label,
+                      prompt: "Vyberte místnost",
+                      input_html: { class: "form-control" } %>
 
-      <% if current_user.admin? %>
-        <%= f.association :teacher,
-                          collection: @available_teachers,
-                          label_method: :full_name_with_titles,
-                          prompt: "Vyberte pedagoga" %>
-      <% end %>
+    <% if current_user.admin? %>
+      <%= f.association :teacher,
+                        collection: @available_teachers,
+                        label_method: :full_name_with_titles,
+                        prompt: "Vyberte pedagoga",
+                        input_html: { class: "form-control" } %>
+    <% end %>
 
-      <%= f.input :max_students, input_html: { min: 1 } %>
+    <%= f.input :starts_at,
+                as: :string,
+                hint: "Musí být v budoucnosti (termíny v minulosti nejsou povoleny).",
+                input_html: {
+                  type: "datetime-local",
+                  class: "form-control",
+                  value: @exam_term.starts_at&.strftime("%Y-%m-%dT%H:%M")
+                } %>
 
-      <%= f.input :starts_at,
-                  as: :string,
-                  input_html: {
-                    type: "datetime-local",
-                    value: @exam_term.starts_at&.strftime("%Y-%m-%dT%H:%M")
-                  } %>
+    <%= f.input :registration_deadline,
+                as: :string,
+                hint: t("exam_terms.form.deadline_hint"),
+                input_html: {
+                  type: "datetime-local",
+                  class: "form-control",
+                  value: @exam_term.registration_deadline&.strftime("%Y-%m-%dT%H:%M")
+                } %>
 
-      <%= f.input :registration_deadline,
-                  as: :string,
-                  hint: t("exam_terms.form.deadline_hint"),
-                  input_html: {
-                    type: "datetime-local",
-                    value: @exam_term.registration_deadline&.strftime("%Y-%m-%dT%H:%M")
-                  } %>
-    </div>
+    <%= f.input :max_students,
+                hint: "Nesmí překročit kapacitu zvolené místnosti.",
+                input_html: { min: 1, class: "form-control" } %>
 
-    <%= f.input :note, placeholder: "např. 1. řádný termín – přineste si ISIC kartu" %>
+    <%= f.input :note,
+                placeholder: "např. 1. řádný termín – přineste si ISIC kartu",
+                input_html: { class: "form-control" } %>
 
     <div class="mb-5">
-      <%= f.label :instructions, class: "mb-2 block text-sm font-medium text-slate-900" %>
-      <%= f.rich_text_area :instructions, class: "min-h-36 rounded-md border border-slate-300 bg-white p-2" %>
+      <%= f.label :instructions, class: "block text-sm font-medium text-gray-900 mb-2" %>
+      <%= f.rich_text_area :instructions %>
     </div>
 
     <%= f.input :materials,
@@ -50,9 +58,9 @@
                 hint: t("exam_terms.form.materials_hint"),
                 input_html: { multiple: true } %>
 
-    <div class="mt-6 flex items-center gap-3">
-      <%= f.button :submit, t("actions.save"), class: "rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer" %>
-      <%= link_to t("actions.cancel"), (@exam_term.persisted? ? @exam_term : exam_terms_path), class: "rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    <div class="actions-group" style="margin-top: 20px;">
+      <%= f.button :submit, t("actions.save"), class: "btn btn-primary" %>
+      <%= link_to t("actions.cancel"), (@exam_term.persisted? ? @exam_term : exam_terms_path), class: "btn btn-secondary" %>
     </div>
   <% end %>
 </div>

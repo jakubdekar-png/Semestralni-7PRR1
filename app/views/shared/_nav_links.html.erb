@@ -1,12 +1,10 @@
-<% link_cls = ->(active) { active ? "text-indigo-600 font-semibold" : "text-slate-600 hover:text-slate-900" } %>
-
 <% if can?(:read, :dashboard) %>
-  <%= link_to t("shared.navbar.dashboard"), root_path, class: link_cls.call(controller_name == "dashboard") %>
+  <li><%= link_to t("shared.navbar.dashboard"), root_path, class: (controller_name == "dashboard" ? "active" : nil) %></li>
 <% end %>
 
 <% if can?(:read, Subject) %>
   <% subjects_label = current_user.admin? ? t("shared.navbar.subjects") : t("shared.navbar.my_subjects") %>
-  <%= link_to subjects_label, subjects_path, class: link_cls.call(controller_name == "subjects") %>
+  <li><%= link_to subjects_label, subjects_path, class: (controller_name == "subjects" ? "active" : nil) %></li>
 <% end %>
 
 <% if can?(:read, ExamTerm) %>
@@ -17,18 +15,26 @@
                    else
                      t("shared.navbar.exam_terms")
                    end %>
-  <%= link_to terms_label, exam_terms_path, class: link_cls.call(controller_name == "exam_terms") %>
+  <li><%= link_to terms_label, exam_terms_path, class: (controller_name == "exam_terms" && action_name != "new" ? "active" : nil) %></li>
+<% end %>
+
+<% if can?(:create, ExamTerm) && current_user.teacher? %>
+  <li><%= link_to "+ Vypsat termín", new_exam_term_path, class: (controller_name == "exam_terms" && action_name == "new" ? "active" : nil) %></li>
 <% end %>
 
 <% if can?(:read, TermRegistration) %>
   <% regs_label = current_user.student? ? t("shared.navbar.my_registrations") : t("shared.navbar.registrations") %>
-  <%= link_to regs_label, term_registrations_path, class: link_cls.call(controller_name == "term_registrations") %>
+  <li><%= link_to regs_label, term_registrations_path, class: (controller_name == "term_registrations" ? "active" : nil) %></li>
 <% end %>
 
-<% if can?(:read, Room) %>
-  <%= link_to t("shared.navbar.rooms"), rooms_path, class: link_cls.call(controller_name == "rooms") %>
+<% if can?(:read, Room) && current_user.admin? %>
+  <li><%= link_to t("shared.navbar.rooms"), rooms_path, class: (controller_name == "rooms" ? "active" : nil) %></li>
 <% end %>
 
-<% if can?(:read, Grade) %>
-  <%= link_to t("shared.navbar.grades"), grades_path, class: link_cls.call(controller_name == "grades") %>
+<% if can?(:read, Grade) && current_user.admin? %>
+  <li><%= link_to t("shared.navbar.grades"), grades_path, class: (controller_name == "grades" ? "active" : nil) %></li>
+<% end %>
+
+<% if Rails.env.development? %>
+  <li><%= link_to t("shared.navbar.emails"), "/letter_opener", target: "_blank", rel: "noopener" %></li>
 <% end %>
